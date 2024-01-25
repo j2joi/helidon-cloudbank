@@ -56,9 +56,8 @@ jobs:
         env:
           CARGO_HOME: ./cargo
         run: |
-          export PATH=`pwd`/cargo/bin:${PATH}
-          make mdbuild docs
-          touch ./docs/book/.nojekyll
+          ./cargo/bin/mdbook build docs/cloudbank
+          touch ./docs/cloudbank/book/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
