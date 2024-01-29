@@ -19,4 +19,4 @@ generated/**
 .terraform.lock.hcl
 
 # Generated mdbook documentation
-docs/cloudbank/book
+docs/book
