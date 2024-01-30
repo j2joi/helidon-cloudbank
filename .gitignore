@@ -20,3 +20,6 @@ generated/**
 
 # Generated mdbook documentation
 docs/book
+
+# helidon
+**/.helidon
