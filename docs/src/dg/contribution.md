@@ -36,3 +36,4 @@ signed the OCA can be accepted.
 ### Conventional Commits
 
 Although not mandatory, it would be most helpful if you can adopt [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Conventional Commits is a lightweight convention on top of git commit messages and provides an easy set of rules for creating an explicit commit history. Please spend a few minutes to understand the convention.
+
