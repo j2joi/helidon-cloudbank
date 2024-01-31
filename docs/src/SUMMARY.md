@@ -1,7 +1,7 @@
 # Summary
 
 - [Getting Started](./gs/intro.md)
-- [Infrastructure Guide]()
+- [Infrastructure Guide](./infra/gs.md)
 - [Application Development Guide]()
 - [Deployment Guide]()
 - [Observability Guide]()
