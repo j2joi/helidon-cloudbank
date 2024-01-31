@@ -1,0 +1,47 @@
+api_fingerprint = ""
+
+api_private_key_path = "~/.oci/oci_rsa.pem"
+
+home_region = "us-ashburn-1"
+
+tenancy_id = "ocid1.tenancy.oc1.."
+
+user_id = "ocid1.user.oc1.."
+
+compartment_id = "ocid1.compartment.oc1.."
+
+# ssh
+ssh_private_key_path = "~/.ssh/id_rsa"
+ssh_public_key_path  = "~/.ssh/id_rsa.pub"
+
+# clusters
+
+clusters = {
+    hub  = { region = "ashburn", vcn = "10.1.0.0/16", pods = "10.201.0.0/16", services = "10.101.0.0/16", enabled = true }
+    dev  = { region = "chicago", vcn = "10.2.0.0/16", pods = "10.202.0.0/16", services = "10.102.0.0/16", enabled = true }
+    prod = { region = "sanjose", vcn = "10.3.0.0/16", pods = "10.203.0.0/16", services = "10.103.0.0/16", enabled = true }
+    dr   = { region = "phoenix", vcn = "10.4.0.0/16", pods = "10.204.0.0/16", services = "10.104.0.0/16", enabled = true }
+}
+
+kubernetes_version = "v1.27.2"
+
+cluster_type = "enhanced"
+
+oke_control_plane = "public"
+
+nodepools = {
+  np1 = {
+    shape            = "VM.Standard.E4.Flex",
+    ocpus            = 2,
+    memory           = 64,
+    size             = 2,
+    boot_volume_size = 150,
+  }
+}
+
+worker_cloud_init = [
+  {
+    content      = "./cloudinit.sh"
+    content_type = "text/x-shellscript",
+  }
+]
