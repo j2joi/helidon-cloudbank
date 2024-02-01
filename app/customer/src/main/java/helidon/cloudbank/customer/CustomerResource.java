@@ -1,5 +1,9 @@
 package helidon.cloudbank.customer;
 
+import java.util.List;
+
+import org.eclipse.microprofile.metrics.annotation.Counted;
+
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -15,8 +19,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-import java.util.List;
-import org.eclipse.microprofile.metrics.annotation.Counted;
 
 @Path("/customer")
 @RequestScoped
@@ -51,7 +53,7 @@ public class CustomerResource {
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(@PathParam("id") String id) {
-        Customer c = getCustomerById(id);
+        Customer c = entityManager.getReference(Customer.class, id);
         entityManager.remove(c);
     }
 
