@@ -51,7 +51,7 @@ public class CustomerResource {
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(@PathParam("id") String id) {
-        entityManager.remove(Optional.ofNullable(entityManager.find(Customer.class, Integer.valueOf(id)))
+        entityManager.remove(Optional.ofNullable(entityManager.getReference(Customer.class,Integer.valueOf(id)))
                 .orElseThrow(() -> new NotFoundException("Unable to delete customer with ID")));
     }
 
