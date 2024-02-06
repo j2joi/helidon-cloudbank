@@ -1,6 +1,7 @@
 package helidon.cloudbank.customer;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
@@ -40,11 +41,8 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Customer getCustomerById(@PathParam("id") String id) {
-        Customer c = entityManager.find(Customer.class, Integer.valueOf(id));
-        if (c == null) {
-            throw new NotFoundException("Unable to find customer with ID" + id);
-        }
-        return c;
+        return Optional.ofNullable(entityManager.find(Customer.class, Integer.valueOf(id)))
+                .orElseThrow(() -> new NotFoundException("Unable to find customer with ID"));
     }
 
     @DELETE
@@ -53,21 +51,21 @@ public class CustomerResource {
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(@PathParam("id") String id) {
-        Customer c = entityManager.getReference(Customer.class, id);
-        entityManager.remove(c);
+        entityManager.remove(Optional.ofNullable(entityManager.find(Customer.class, Integer.valueOf(id)))
+                .orElseThrow(() -> new NotFoundException("Unable to delete customer with ID")));
     }
 
     @GET
     @Path("/email/{email}")
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
-    public Customer getCustomerByEmail(@PathParam("email") String email) {
+    public Customer getCustomerByEmail(@PathParam("email") String email) {       
         TypedQuery<Customer> query = entityManager.createNamedQuery("getCustomerByEmail", Customer.class);
-        List<Customer> list = query.setParameter("email", email).getResultList();
-        if (list.isEmpty()) {
-            throw new NotFoundException("Unable to find Customer with email " + email);
-        }
-        return list.get(0);
+        Optional<Customer> c = Optional.ofNullable(query.setParameter("email", email).getSingleResult());
+        if(c.isPresent())
+            return c.get();
+        else
+            throw new NotFoundException("Unable to find customer with email");    
     }
 
     @POST

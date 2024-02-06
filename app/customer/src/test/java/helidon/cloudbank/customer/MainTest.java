@@ -2,31 +2,30 @@ package helidon.cloudbank.customer;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
-
-import org.junit.jupiter.api.BeforeAll;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
-import io.helidon.metrics.api.MetricsFactory;
 import io.helidon.microprofile.testing.junit5.HelidonTest;
 import jakarta.inject.Inject;
 import jakarta.json.JsonArray;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @HelidonTest
+@TestMethodOrder(OrderAnnotation.class)
 class MainTest {
 
     @Inject
     private WebTarget target;
 
-    @BeforeAll
-    static void clear() {
-        MetricsFactory.closeAll();
-    }
-
     @Test
+    @Order(1)
     void testHealth() {
         Response response = target
                 .path("health")
@@ -36,41 +35,60 @@ class MainTest {
     }
 
     @Test
-    void testCustomer() {
+    @Order(2)
+    void testGetCustomerById() {
         assertThat(getCustomerCount(), is(7));
 
         Customer c = target
                 .path("customer/1")
                 .request()
                 .get(Customer.class);
-        assertThat(c.getName(), is("Iron Man"));
 
-        c = target
+        assertThat(c.getName(), is("Iron Man"));
+    }
+
+    @Test
+    @Order(3)
+    void testGetCustomerByFalseId() {
+        NotFoundException nfe = assertThrows(NotFoundException.class, () -> target
+                .path("customer/12")
+                .request()
+                .get(Customer.class));
+
+        assertThat(nfe.getMessage(), is("HTTP 404 Not Found"));
+    }
+
+    @Test
+    @Order(4)
+    void testGetCustomerByEmail() {
+        Customer c = target
                 .path("customer/email/hulk@cloudbank.helidon")
                 .request()
                 .get(Customer.class);
         assertThat(c.getId(), is(2));
+    }
 
-        Response response = target
-                .path("customer/3")
-                .request()
-                .get();
-        assertThat(response.getStatus(), is(200));
-
+    @Test
+    @Order(5)
+    void addCustomer() {
         Customer wanda = new Customer();
         wanda.setId(8);
         wanda.setName("Wanda");
         wanda.setEmail("wanda@cloudbank.helidon");
 
-        response = target
+        Response response = target
                 .path("customer")
                 .request()
                 .post(Entity.entity(wanda, MediaType.APPLICATION_JSON));
         assertThat(response.getStatus(), is(204));
         assertThat(getCustomerCount(), is(8));
+    }
 
-        response = target
-                .path("customer/8")
+    @Test
+    @Order(6)
+    void deleteCustomer() {
+        Response response = target
+                .path("customer/7")
                 .request()
                 .delete();
         assertThat(response.getStatus(), is(204));
@@ -84,5 +102,4 @@ class MainTest {
                 .get(JsonArray.class);
         return customers.size();
     }
-
 }
