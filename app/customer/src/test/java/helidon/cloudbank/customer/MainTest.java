@@ -96,10 +96,15 @@ class MainTest {
     }
 
     private int getCustomerCount() {
-        JsonArray customers = target
+        // JsonArray customers = target
+        //         .path("customer")
+        //         .request()
+        //         .get(JsonArray.class);
+        Response res = target
                 .path("customer")
-                .request()
-                .get(JsonArray.class);
+                .request().get();
+        assertThat(res.getStatus(), is(200));
+        JsonArray customers = res.readEntity(JsonArray.class);
         return customers.size();
     }
 }

@@ -33,7 +33,13 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomers() {
-        return Response.ok(service.getAllCustomers()).build();
+        try{
+          return Response.ok(service.getAllCustomers()).build();
+        }
+        catch(Exception e){
+            e.printStackTrace();
+            return Response.ok().status(Response.Status.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @GET
@@ -71,9 +77,9 @@ public class CustomerResource {
     public Response deleteCustomer(@PathParam("id") String id) {
         try {
             service.deleteCustomer(id);
-            return Response.status(Response.Status.NO_CONTENT).entity("Customer successfully deleted").build();
+            return Response.status(Response.Status.NO_CONTENT).build();
         } catch (Exception e) {
-            return Response.status(Response.Status.NO_CONTENT).entity("Unable to delete customer").build();
+            return Response.status(Response.Status.NO_CONTENT).build();
         }
     }
 
@@ -82,6 +88,6 @@ public class CustomerResource {
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
     public Response createCustomer(Customer c) {
-        return Response.ok(service.createCustomer(c)).entity("Customer successfully creatd").build();
+        return Response.ok(service.createCustomer(c)).entity("Customer successfully created").build();
     }
 }
