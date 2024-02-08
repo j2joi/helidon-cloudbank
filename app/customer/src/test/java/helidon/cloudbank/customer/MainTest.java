@@ -80,7 +80,7 @@ class MainTest {
                 .path("customer")
                 .request()
                 .post(Entity.entity(wanda, MediaType.APPLICATION_JSON));
-        assertThat(response.getStatus(), is(204));
+        assertThat(response.getStatus(), is(200));
         assertThat(getCustomerCount(), is(8));
     }
 

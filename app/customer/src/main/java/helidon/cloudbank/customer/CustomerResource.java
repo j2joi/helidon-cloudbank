@@ -1,48 +1,66 @@
 package helidon.cloudbank.customer;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
 import jakarta.enterprise.context.RequestScoped;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 @Path("/customer")
 @RequestScoped
 @Counted(name = "totalCustomers")
 public class CustomerResource {
 
-    @PersistenceContext(unitName = "customer")
-    private EntityManager entityManager;
+    private final CustomerService service;
+
+    @Inject
+    public CustomerResource(CustomerService service) {
+        this.service = service;
+    }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
-    public List<Customer> getCustomers() {
-        return entityManager.createNamedQuery("getCustomers", Customer.class).getResultList();
+    public Response getCustomers() {
+        return Response.ok(service.getAllCustomers()).build();
     }
 
     @GET
     @Path("{id}")
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
-    public Customer getCustomerById(@PathParam("id") String id) {
-        return Optional.ofNullable(entityManager.find(Customer.class, Integer.valueOf(id)))
-                .orElseThrow(() -> new NotFoundException("Unable to find customer with ID"));
+    public Response getCustomerById(@PathParam("id") String id) {
+        Optional<Customer> c = service.getCustomerById(id);
+
+        if (c.isPresent()) {
+            return Response.ok(c.get()).build();
+        } else {
+            return Response.ok().status(Response.Status.NOT_FOUND).build();
+        }
+    }
+
+    @GET
+    @Path("/email/{email}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    public Response getCustomerByEmail(@PathParam("email") String email) {
+        Optional<Customer> c = service.getCustomerByEmail(email);
+        if (c.isPresent()) {
+            return Response.ok(c.get()).build();
+        } else {
+            return Response.ok().status(Response.Status.NOT_FOUND).build();
+        }
     }
 
     @DELETE
@@ -50,33 +68,20 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
-    public void deleteCustomer(@PathParam("id") String id) {
-        entityManager.remove(Optional.ofNullable(entityManager.getReference(Customer.class,Integer.valueOf(id)))
-                .orElseThrow(() -> new NotFoundException("Unable to delete customer with ID")));
-    }
-
-    @GET
-    @Path("/email/{email}")
-    @Produces(MediaType.APPLICATION_JSON)
-    @Counted(absolute = true)
-    public Customer getCustomerByEmail(@PathParam("email") String email) {       
-        TypedQuery<Customer> query = entityManager.createNamedQuery("getCustomerByEmail", Customer.class);
-        Optional<Customer> c = Optional.ofNullable(query.setParameter("email", email).getSingleResult());
-        if(c.isPresent())
-            return c.get();
-        else
-            throw new NotFoundException("Unable to find customer with email");    
+    public Response deleteCustomer(@PathParam("id") String id) {
+        try {
+            service.deleteCustomer(id);
+            return Response.status(Response.Status.NO_CONTENT).entity("Customer successfully deleted").build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.NO_CONTENT).entity("Unable to delete customer").build();
+        }
     }
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
-    public void createCustomer(Customer c) {
-        try {
-            entityManager.persist(c);
-        } catch (Exception e) {
-            throw new BadRequestException("Unable to create Customer with ID " + c.getId());
-        }
+    public Response createCustomer(Customer c) {
+        return Response.ok(service.createCustomer(c)).entity("Customer successfully creatd").build();
     }
 }
