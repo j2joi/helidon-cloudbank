@@ -15,7 +15,7 @@ java -jar target/customer.jar
 
 Basic:
 ```
-curl -X GET http://localhost:8080/simple-greet
+curl -X GET http://localhost:8080/customers
 Hello World!
 ```
 

@@ -33,13 +33,7 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomers() {
-        try{
-          return Response.ok(service.getAllCustomers()).build();
-        }
-        catch(Exception e){
-            e.printStackTrace();
-            return Response.ok().status(Response.Status.INTERNAL_SERVER_ERROR).build();
-        }
+        return Response.ok(service.getAllCustomers()).build();
     }
 
     @GET

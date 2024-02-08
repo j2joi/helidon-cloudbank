@@ -31,8 +31,8 @@ public class CustomerRepository {
 
     @Transactional(Transactional.TxType.REQUIRED)
     public Customer createCustomer(Customer c) {
-            entityManager.persist(c);
-            return c;
+        entityManager.persist(c);
+        return c;
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
