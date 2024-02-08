@@ -1,0 +1,87 @@
+package helidon.cloudbank.customer;
+
+import java.util.Optional;
+
+import org.eclipse.microprofile.metrics.annotation.Counted;
+
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@Path("/customer")
+@RequestScoped
+@Counted(name = "totalCustomers")
+public class CustomerResource {
+
+    private final CustomerService service;
+
+    @Inject
+    public CustomerResource(CustomerService service) {
+        this.service = service;
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    public Response getCustomers() {
+        return Response.ok(service.getAllCustomers()).build();
+    }
+
+    @GET
+    @Path("{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    public Response getCustomerById(@PathParam("id") String id) {
+        Optional<Customer> c = service.getCustomerById(id);
+
+        if (c.isPresent()) {
+            return Response.ok(c.get()).build();
+        } else {
+            return Response.ok().status(Response.Status.NOT_FOUND).build();
+        }
+    }
+
+    @GET
+    @Path("/email/{email}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    public Response getCustomerByEmail(@PathParam("email") String email) {
+        Optional<Customer> c = service.getCustomerByEmail(email);
+        if (c.isPresent()) {
+            return Response.ok(c.get()).build();
+        } else {
+            return Response.ok().status(Response.Status.NOT_FOUND).build();
+        }
+    }
+
+    @DELETE
+    @Path("{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    @Transactional(Transactional.TxType.REQUIRED)
+    public Response deleteCustomer(@PathParam("id") String id) {
+        try {
+            service.deleteCustomer(id);
+            return Response.status(Response.Status.NO_CONTENT).build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.NO_CONTENT).build();
+        }
+    }
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    @Transactional(Transactional.TxType.REQUIRED)
+    public Response createCustomer(Customer c) {
+        return Response.ok(service.createCustomer(c)).entity("Customer successfully created").build();
+    }
+}

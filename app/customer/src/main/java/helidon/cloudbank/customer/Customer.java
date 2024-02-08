@@ -1,0 +1,63 @@
+package helidon.cloudbank.customer;
+
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+
+@Entity(name = "Customer")
+@Table(name = "Customers")
+@Access(AccessType.PROPERTY)
+@NamedQueries({
+    @NamedQuery(name = "getCustomers",
+            query = "SELECT c FROM Customer c"),
+    @NamedQuery(name = "getCustomerByEmail",
+            query = "SELECT c FROM Customer c WHERE c.email = :email")
+})
+public class Customer {
+
+    private int id;
+
+    private String name;
+
+    private String email;
+
+    public Customer() {
+    }
+
+    @Id
+    @Column(name = "ID", nullable = false, updatable = false)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    @Basic(optional = false)
+    @Column(name = "NAME", nullable = false)
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Basic(optional = false)
+    @Column(name = "email", nullable = false)
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+}
