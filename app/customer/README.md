@@ -13,35 +13,73 @@ java -jar target/customer.jar
 
 ## Exercise the application
 
-Basic:
+1. Get all customers:
 ```
-curl -X GET http://localhost:8080/customers
-Hello World!
+curl -X GET http://localhost:8080/customer/ | json_pp
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   465    0   465    0     0  43843      0 --:--:-- --:--:-- --:--:-- 46500
+[
+   {
+      "email" : "ironman@cloudbank.helidon",
+      "id" : 1,
+      "name" : "Iron Man"
+   },
+   {
+      "email" : "hulk@cloudbank.helidon",
+      "id" : 2,
+      "name" : "Hulk"
+   },
+   {
+      "email" : "thor@cloudbank.helidon",
+      "id" : 3,
+      "name" : "Thor Odinson"
+   },
+   {
+      "email" : "captainamerica@cloudbank.helidon",
+      "id" : 4,
+      "name" : "Captain America"
+   },
+   {
+      "email" : "blackwidow@cloudbank.helidon",
+      "id" : 5,
+      "name" : "Black Widow"
+   },
+   {
+      "email" : "hawkeye@cloudbank.helidon",
+      "id" : 6,
+      "name" : "Hawkeye"
+   },
+   {
+      "email" : "blackpanther@cloudbank.helidon",
+      "id" : 7,
+      "name" : "Black Panther"
+   }
+]
 ```
 
 
-JSON:
+2. Get 1 customer:
 ```
-curl -X GET http://localhost:8080/greet
-{"message":"Hello World!"}
-
-curl -X GET http://localhost:8080/greet/Joe
-{"message":"Hello Joe!"}
-
-curl -X PUT -H "Content-Type: application/json" -d '{"greeting" : "Hola"}' http://localhost:8080/greet/greeting
-
-curl -X GET http://localhost:8080/greet/Jose
-{"message":"Hola Jose!"}
+curl -X GET http://localhost:8080/customer/1 | json_pp
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100    62    0    62    0     0   4644      0 --:--:-- --:--:-- --:--:--  4769
+{
+   "email" : "ironman@cloudbank.helidon",
+   "id" : 1,
+   "name" : "Iron Man"
+}
 ```
 
+3. Create a customer:
+
 ```
-curl -X GET http://localhost:8080/pokemon
-[{"id":1,"type":12,"name":"Bulbasaur"}, ...]
+curl -X POST -H 'Content-Type: application/json' \
+      -d '{ "name":"thanos","email":"thanos@cloudbank.helidon"}' \
+      http://localhost:8080/customer
 
-curl -X GET http://localhost:8080/type
-[{"id":1,"name":"Normal"}, ...]
-
-curl -H "Content-Type: application/json" --request POST --data '{"id":100, "type":1, "name":"Test"}' http://localhost:8080/pokemon
+curl -X PUT -H "Content-Type: application/json" -d '{"email" : "thanos@cloudbank.helidon", name: "Thanos"}' http://localhost:8080/customer
 ```
 
 
