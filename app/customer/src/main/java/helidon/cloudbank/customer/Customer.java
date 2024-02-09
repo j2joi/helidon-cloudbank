@@ -7,9 +7,12 @@ import jakarta.persistence.AccessType;
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 @Entity(name = "Customer")
@@ -33,6 +36,8 @@ public class Customer {
     }
 
     @Id
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="user_sequence")
+    @SequenceGenerator(name="user_sequence",sequenceName="USER_SEQ", allocationSize=1, initialValue=8)
     @Column(name = "ID", nullable = false, updatable = false)
     public int getId() {
         return id;
