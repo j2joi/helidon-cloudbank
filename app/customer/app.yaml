@@ -37,3 +37,35 @@ spec:
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
+        env:
+        - name: javax.sql.DataSource.cloudbank.dataSourceClassName
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: user
+        - name: javax.sql.DataSource.cloudbank.dataSource.password
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: password
+        - name: javax.sql.DataSource.cloudbank.dataSourceClassName
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: className
+        - name: javax.sql.DataSource.cloudbank.url
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: url              
+        volumeMounts:
+        - mountPath: /shared
+          name: wallet
+          readOnly: true
+      volumes:
+        - name: wallet
+          secret:
+            defaultMode: 420
+            secretName: wallet # name of secret container wallet
+
+
