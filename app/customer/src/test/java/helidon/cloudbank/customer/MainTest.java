@@ -38,7 +38,7 @@ class MainTest {
 
     @Test
     @Order(2)
-    void testGetCustomerById() {
+    void testGetCustomerByExistingId() {
         assertThat(getCustomerCount(), is(7));
 
         Customer c = target
@@ -51,7 +51,7 @@ class MainTest {
 
     @Test
     @Order(3)
-    void testGetCustomerByFalseId() {
+    void testGetCustomerByNonExistingId() {
         NotFoundException nfe = assertThrows(NotFoundException.class, () -> target
                 .path("customer/12")
                 .request()
@@ -62,7 +62,7 @@ class MainTest {
 
     @Test
     @Order(4)
-    void testGetCustomerByEmail() {
+    void testGetCustomerByExistingEmail() {
         Customer c = target
                 .path("customer/email/hulk@cloudbank.helidon")
                 .request()
@@ -97,11 +97,50 @@ class MainTest {
         assertThat(getCustomerCount(), is(7));
     }
 
+    @Test
+    @Order(7)
+    void deleteNonExistingCustomer() {
+        Response response = target
+                .path("customer/10")
+                .request()
+                .delete();
+        assertThat(response.getStatus(), is(204));
+        assertThat(getCustomerCount(), is(7));
+    }
+
+    @Test
+    @Order(8)
+    void updateExistingCustomer() {
+        Customer ironman = new Customer();
+        ironman.setId(1);
+        ironman.setName("warmachine");
+        ironman.setEmail("warmachine@cloudbank.helidon");
+
+        Response response = target
+                .path("customer")
+                .request()
+                .put(Entity.entity(ironman, MediaType.APPLICATION_JSON));
+        assertThat(response.getStatus(), is(200));
+        assertThat(getCustomerCount(), is(7));
+    }   
+
+    @Test
+    @Order(8)
+    void updateNonExistingCustomer() {
+        Customer thanos = new Customer();
+        thanos.setId(1000);
+        thanos.setName("thanos");
+        thanos.setEmail("thanos@cloudbank.helidon");
+
+        Response response = target
+                .path("customer")
+                .request()
+                .put(Entity.entity(thanos, MediaType.APPLICATION_JSON));
+        assertThat(response.getStatus(), is(204));
+        assertThat(getCustomerCount(), is(7));
+    }   
+
     private int getCustomerCount() {
-        // JsonArray customers = target
-        //         .path("customer")
-        //         .request()
-        //         .get(JsonArray.class);
         Response res = target
                 .path("customer")
                 .request().get();

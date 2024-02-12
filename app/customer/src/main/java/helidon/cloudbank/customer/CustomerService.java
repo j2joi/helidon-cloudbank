@@ -37,6 +37,11 @@ public class CustomerService {
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
+    public Customer updateCustomer(Customer c) {
+        return repository.updateCustomer(c);
+    }    
+
+    @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(String id) {
         repository.deleteCustomer(id);
     }
