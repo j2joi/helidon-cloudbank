@@ -13,6 +13,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -85,5 +86,17 @@ public class CustomerResource {
     @Transactional(Transactional.TxType.REQUIRED)
     public Response createCustomer(Customer c) {
         return Response.ok(service.createCustomer(c)).entity("Customer successfully created").build();
+    }
+
+    @PUT
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true)
+    @Transactional(Transactional.TxType.REQUIRED)
+    public Response updateCustomer(Customer c) {
+        try {
+            return Response.ok(service.updateCustomer(c)).entity("Customer successfully updated").build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.NO_CONTENT).build();
+        }
     }
 }

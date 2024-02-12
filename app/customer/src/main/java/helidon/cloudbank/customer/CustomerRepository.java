@@ -38,8 +38,17 @@ public class CustomerRepository {
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
+    public Customer updateCustomer(Customer c) {
+        Optional<Customer> existingCustomer = Optional.ofNullable(entityManager.getReference(Customer.class, c.getId()));
+        if (existingCustomer.isPresent()) {
+            entityManager.merge(c);
+        }
+        return c;
+    }
+
+    @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(String id) {
-        Optional<Customer> c = Optional.ofNullable(entityManager.getReference(Customer.class, Integer.valueOf(id)));
+        Optional<Customer> c = Optional.ofNullable(entityManager.getReference(Customer.class, id));
         if (c.isPresent()) {
             entityManager.remove(c.get());
         }
