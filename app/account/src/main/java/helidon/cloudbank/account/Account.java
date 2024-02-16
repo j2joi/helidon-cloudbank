@@ -1,0 +1,76 @@
+// Copyright (c) 2023, Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+
+package helidon.cloudbank.account;
+
+import java.util.Date;
+
+import jakarta.persistence.*;
+//import lombok.Data;
+//import lombok.NoArgsConstructor;
+
+
+//@Data
+//@NoArgsConstructor
+@Entity
+@Table(name = "ACCOUNTS")
+@NamedQueries({
+        @NamedQuery(name="getAccounts",
+                query = "Select a from Account a"),
+        @NamedQuery (name="findAcctById",
+                query = "Select a from Account a where a.accountId = :accountId"),
+        @NamedQuery(name="findAcctByCustomerId",
+                query = "Select a from Account a where a.accountCustomerId = :customerId"),
+        @NamedQuery(name = "deleteById",
+            query = "Delete from Account a where a.accountId = :accountId")
+})
+
+public class Account {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ACCOUNT_ID")
+    private long accountId;
+
+    @Column(name = "ACCOUNT_NAME")
+    private String accountName;
+
+    @Column(name = "ACCOUNT_TYPE")
+    private String accountType;
+
+    @Column(name = "CUSTOMER_ID")
+    private String accountCustomerId;
+
+    @GeneratedValue
+    @Column(name = "ACCOUNT_OPENED_DATE", updatable = false, insertable = false)
+    private Date accountOpenedDate;
+
+    @Column(name = "ACCOUNT_OTHER_DETAILS")
+    private String accountOtherDetails;
+
+    @Column(name = "ACCOUNT_BALANCE")
+    private long accountBalance;
+
+    /**
+     * Create Account object.
+     * 
+     * @param accountName         Account name
+     * @param accountType         Account Type
+     * @param accountOtherDetails Other details about account
+     * @param accountCustomerId   Account Customer ID
+     */
+    public Account(String accountName, String accountType, String accountOtherDetails, String accountCustomerId) {
+        this.accountName = accountName;
+        this.accountType = accountType;
+        this.accountOtherDetails = accountOtherDetails;
+        this.accountCustomerId = accountCustomerId;
+    }
+
+    public Account() {
+        super();
+    }
+
+    public long getAccountId() {
+        return accountId;
+    }
+}
