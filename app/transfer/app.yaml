@@ -5,7 +5,7 @@ metadata:
   labels:
     app: transfer
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: transfer
   ports:
