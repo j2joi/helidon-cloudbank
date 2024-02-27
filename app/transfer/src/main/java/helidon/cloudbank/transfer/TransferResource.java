@@ -1,5 +1,6 @@
 package helidon.cloudbank.transfer;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.temporal.ChronoUnit;
 import java.util.logging.Level;
@@ -16,9 +17,11 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -29,6 +32,10 @@ public class TransferResource {
     private static final Logger logger = Logger.getLogger(TransferResource.class.getName());
 
     private final TransferProvider transferProvider;
+
+    private WebTarget withdrawTarget;
+
+    private WebTarget depositTarget;
 
     @Inject
     public TransferResource(TransferProvider transferProvider) {
@@ -44,74 +51,53 @@ public class TransferResource {
 
     @PUT
     @Path("/start")
-    @LRA(value = LRA.Type.REQUIRES_NEW, timeLimit = 100, timeUnit = ChronoUnit.MILLIS, end = false)
+    @LRA(value = LRA.Type.REQUIRES_NEW, timeLimit = 30, timeUnit = ChronoUnit.SECONDS, end = false)
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId,
-            @PathParam("fromAccount") long fromAccount,
-            @PathParam("toAccount") long toAccount,
-            @PathParam("amount") double amount) throws InterruptedException {
+    public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperation operation)
+            throws InterruptedException {
 
         logger.log(Level.INFO, "Started new LRA/transfer Id: {0}", lraId);
 
         // perform the transfer
-        try {
-            Response withdrawRes = withdraw(fromAccount, amount);
-            if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-                return Response.status(withdrawRes.getStatusInfo().getStatusCode())
-                        .tag("Withdrawal failed.")
-                        .build();
-            }
+        withdraw(operation.from(), operation.amount());
+        deposit(operation.to(), operation.amount());
 
-            Response depositRes = deposit(toAccount, amount);
-            if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-                return Response.status(withdrawRes.getStatusInfo().getStatusCode())
-                        .tag("Deposit failed.")
-                        .build();
-            }
-        } catch (Exception e) {
-            return Response.ok().status(Response.Status.INTERNAL_SERVER_ERROR).build();
-        }
-
-        logger.info(String.format("Transfer of %s from %s to %s succeeded", amount, fromAccount, toAccount));
+        logger.info(String.format("Transfer of %s from %s to %s succeeded", operation.amount(), operation.from(), operation.to()));
         return Response.ok().build();
     }
 
-    private Response withdraw(long fromAccount, double amount) {
+    private void withdraw(long fromAccount, BigDecimal amount) {
 
         logger.info(String.format("Withdrawing %s from %s", amount, fromAccount));
 
-        //TODO pass amount and fromAccount
-        Response withdrawRes = ClientBuilder.newBuilder().build()
-                .target(transferProvider.getWithdrawUrl())
+        withdrawTarget = ClientBuilder.newClient().target(transferProvider.getWithdrawUrl());
+
+        Response withdrawRes = withdrawTarget
                 .request()
-                .put(null);
+                .put(Entity.entity(new AccountOperation(fromAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+
         if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-            return Response.status(withdrawRes.getStatusInfo().getStatusCode())
+            throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
                     .tag("Withdrawal failed.")
-                    .build();
+                    .build());
         }
-
-        return Response.accepted().build();
-
     }
 
-    private Response deposit(long toAccount, double amount) {
+    private void deposit(long toAccount, BigDecimal amount) {
 
         logger.info(String.format("Depositing %s from %s", amount, toAccount));
 
-        //TODO pass amount and fromAccount
-        Response depositRes = ClientBuilder.newBuilder().build()
-                .target(transferProvider.getDepositUrl())
-                .request()
-                .put(null);
-        if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-            return Response.status(depositRes.getStatusInfo().getStatusCode())
-                    .tag("Deposit failed.")
-                    .build();
-        }
+        depositTarget = ClientBuilder.newClient().target(transferProvider.getDepositUrl());
 
-        return Response.accepted().build();
+        Response depositRes = depositTarget
+                .request()
+                .put(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+        if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+            throw new WebApplicationException(Response.status(depositRes.getStatusInfo().getStatusCode())
+                    .tag("Deposit failed.")
+                    .build());
+        }
     }
 
     @Compensate
@@ -120,4 +106,11 @@ public class TransferResource {
         return LRAResponse.compensated();
     }
 
+    public record TransferOperation(BigDecimal amount, long from, long to) {
+
+    }
+
+    public record AccountOperation(long account, BigDecimal amount) {
+
+    }
 }

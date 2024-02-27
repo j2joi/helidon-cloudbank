@@ -1,6 +1,6 @@
 # transfer
 
-Sample Helidon MP project that includes multiple REST operations.
+Helidon MP project that includes multiple REST operations and LRA.
 
 ## Build and run
 
@@ -15,7 +15,7 @@ java -jar target/transfer.jar
 
 Basic:
 ```
-curl -X GET http://localhost:8080/simple-greet
+curl -X GET http://localhost:8080/transfer
 Hello World!
 ```
 
