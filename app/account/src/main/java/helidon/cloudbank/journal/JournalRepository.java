@@ -36,4 +36,11 @@ public class JournalRepository {
         return Optional.ofNullable(query.setParameter("journalId", journalId).getSingleResult());
     }
 
+    public Journal findJournalByLraIdAndJournalType(String lraId, String journalType) {
+        TypedQuery<Journal> query = entityManager.createNamedQuery("findJournalByLraIdAndJournalType", Journal.class);
+        query.setParameter("lraId",lraId);
+        query.setParameter("journalType", journalType);
+        return query.getSingleResult();
+    }
+
 }

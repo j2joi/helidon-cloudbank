@@ -12,8 +12,13 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
+import jakarta.ws.rs.core.UriInfo;
 
 
 import java.net.URI;
@@ -48,19 +53,21 @@ public class AccountResource {
      */
     @POST
     @Path("/account")
-    public Response createAccount(Account account) {
+    public Response createAccount(Account account, @Context UriInfo uriInfo) {
         try {
             Account newAccount = acctService.saveAndFlush(account);
-            URI location = ServletUriComponentsBuilder
-                    .fromCurrentRequest()
+
+            URI location = ClientBuilder
+                    .newClient()
+                    .target(uriInfo.getAbsolutePath())
                     .path("/{id}")
-                    .buildAndExpand(newAccount.getAccountId())
-                    .toUri();
+                    .queryParam("id", newAccount.getAccountId())
+                    .getUri();
             return Response.created(location).build();
         } catch (Exception e) {
             return Response.ok(
                     account,
-                    Response.Status.INTERNAL_SERVER_ERROR.toString())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
 
         }
@@ -86,7 +93,7 @@ public class AccountResource {
         } catch (Exception e) {
             return Response.ok(
                     null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }
@@ -106,12 +113,12 @@ public class AccountResource {
                 return Response.status(Response.Status.NO_CONTENT).build();
             }
             return Response.ok(accountData,
-                            Response.Status.OK.getReasonPhrase())
+                            Status.OK.getReasonPhrase())
                             .build();
         } catch (Exception e) {
             return Response.ok (
                     null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }
@@ -126,12 +133,12 @@ public class AccountResource {
     public Response deleteAccount(@PathParam("accountId") long accountId) {
         try {
             if (acctService.deleteById(accountId) > 0) {
-                return Response.ok(Response.Status.OK.getStatusCode()).build();
+                return Response.ok(Status.OK.getStatusCode()).build();
             } else {
-                return Response.ok(Response.Status.BAD_REQUEST.getStatusCode()).build();
+                return Response.ok(Status.BAD_REQUEST.getStatusCode()).build();
             }
         } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).build();
+            return Response.status(Status.INTERNAL_SERVER_ERROR).build();
         }
     }
 
@@ -152,7 +159,7 @@ public class AccountResource {
             return Response.ok(transactions, Response.Status.OK.getReasonPhrase()).build();
         } catch (Exception e) {
             return Response.ok(null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }
@@ -170,7 +177,7 @@ public class AccountResource {
             return Response.ok(newJournalEntry, Response.Status.CREATED.getReasonPhrase()).build();
         } catch (Exception e) {
             return Response.ok(null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }
@@ -201,7 +208,7 @@ public class AccountResource {
                 newJournalEntry.setJournalType(Journal.DEPOSIT);
                 jrnlService.saveAndFlush(newJournalEntry);
                 return Response.ok(newJournalEntry,
-                        Response.Status.OK.getReasonPhrase())
+                        Status.OK.getReasonPhrase())
                         .build();
             } else {
                 return Response.accepted(new Journal())
@@ -209,7 +216,7 @@ public class AccountResource {
             }
         } catch (Exception e) {
             return Response.ok(null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }

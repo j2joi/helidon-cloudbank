@@ -2,18 +2,26 @@ package helidon.cloudbank.withdraw;
 
 import helidon.cloudbank.account.Account;
 import helidon.cloudbank.journal.Journal;
-import jakarta.ws.rs.Path;
-import lombok.extern.slf4j.Slf4j;
-import jakarta.ws.rs.HeaderParam;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.QueryParam;
+import helidon.cloudbank.account.AccountTransferDAO;
+import jakarta.ws.rs.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.ws.rs.core.Response;
 
+
+import org.eclipse.microprofile.lra.annotation.*;
+import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
+
+import java.util.Optional;
+
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.*;
+
 @Path("/withdraw")
-@Sl4j
+
 public class WithdrawResource {
 
     public static final String WITHDRAW = "WITHDRAW";
+    Logger log = LoggerFactory.getLogger(helidon.cloudbank.withdraw.WithdrawResource.class.getName());
 
     /**
      * Reduce account balance by given amount and write journal entry re the same.
@@ -25,8 +33,8 @@ public class WithdrawResource {
                              @QueryParam("accountId") long accountId,
                              @QueryParam("amount") long withdrawAmount) {
         log.info("withdraw " + withdrawAmount + " in account:" + accountId + " (lraId:" + lraId + ")...");
-        Account account = AccountTransferDAO.instance().getAccountForAccountId(accountId);
-        if (account == null) {
+        Optional<Account> account = AccountTransferDAO.instance().getAccountForAccountId(accountId);
+        if (account.isEmpty()) {
             log.info("withdraw failed: account does not exist");
             AccountTransferDAO.instance().saveJournal(
                     new Journal(
@@ -35,9 +43,10 @@ public class WithdrawResource {
                             0,
                             lraId,
                             AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
-            return ResponseEntity.ok("withdraw failed: account does not exist");
+            return Response.ok("withdraw failed: account does not exist").build();
         }
-        if (account.getAccountBalance() < withdrawAmount) {
+
+        if (account.get().getAccountBalance() < withdrawAmount) {
             log.info("withdraw failed: insufficient funds");
             AccountTransferDAO.instance().saveJournal(
                     new Journal(
@@ -46,12 +55,12 @@ public class WithdrawResource {
                             0,
                             lraId,
                             AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
-            return ResponseEntity.ok("withdraw failed: insufficient funds");
+            return Response.ok("withdraw failed: insufficient funds").build();
         }
-        log.info("withdraw current balance:" + account.getAccountBalance()
-                + " new balance:" + (account.getAccountBalance() - withdrawAmount));
-        account.setAccountBalance(account.getAccountBalance() - withdrawAmount);
-        AccountTransferDAO.instance().saveAccount(account);
+        log.info("withdraw current balance:" + account.get().getAccountBalance()
+                + " new balance:" + (account.get().getAccountBalance() - withdrawAmount));
+        account.get().setAccountBalance(account.get().getAccountBalance() - withdrawAmount);
+        AccountTransferDAO.instance().saveAccount(account.get());
         AccountTransferDAO.instance().saveJournal(
                 new Journal(
                         WITHDRAW,
@@ -59,58 +68,63 @@ public class WithdrawResource {
                         withdrawAmount,
                         lraId,
                         AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
-        return ResponseEntity.ok("withdraw succeeded");
+        return Response.ok("withdraw succeeded").build();
     }
 
     /**
      * Update LRA state. Do nothing else.
      */
-    @PutMapping("/complete")
+    @PUT
+    @Path("/complete")
     @Complete
-    public ResponseEntity<String> completeWork(@RequestHeader(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
+    public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
         log.info("withdraw complete called for LRA : " + lraId);
         Journal journal = AccountTransferDAO.instance().getJournalForLRAid(lraId, WITHDRAW);
         journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Completed));
         AccountTransferDAO.instance().saveJournal(journal);
-        return ResponseEntity.ok(ParticipantStatus.Completed.name());
+        return Response.ok(ParticipantStatus.Completed.name()).build();
     }
 
     /**
      * Read the journal and increase the balance by the previous withdraw amount.
      * before the LRA
      */
-    @PutMapping("/compensate")
+    @PUT
+    @Path("/compensate")
     @Compensate
-    public ResponseEntity<String> compensateWork(@RequestHeader(LRA_HTTP_CONTEXT_HEADER) String lraId)
+    public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId)
             throws Exception {
         log.info("Account withdraw compensate() called for LRA : " + lraId);
         Journal journal = AccountTransferDAO.instance().getJournalForLRAid(lraId, WITHDRAW);
         journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Compensating));
-        Account account = AccountTransferDAO.instance().getAccountForAccountId(journal.getAccountId());
-        if (account != null) {
-            account.setAccountBalance(account.getAccountBalance() + journal.getJournalAmount());
-            AccountTransferDAO.instance().saveAccount(account);
+        Optional<Account> account = AccountTransferDAO.instance().getAccountForAccountId(journal.getAccountId());
+        if (!account.isEmpty()) {
+
+            account.get().setAccountBalance(account.get().getAccountBalance() + journal.getJournalAmount());
+            AccountTransferDAO.instance().saveAccount(account.get());
         }
         journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Compensated));
         AccountTransferDAO.instance().saveJournal(journal);
-        return ResponseEntity.ok(ParticipantStatus.Compensated.name());
+        return Response.ok(ParticipantStatus.Compensated.name()).build();
     }
 
-    @Status
-    public ResponseEntity<ParticipantStatus> status(@RequestHeader(LRA_HTTP_CONTEXT_HEADER) String lraId,
-                                                    @RequestHeader(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
+
+    public Response status(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId,
+                                                    @HeaderParam(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
         return AccountTransferDAO.instance().status(lraId, WITHDRAW);
     }
 
     /**
      * Delete journal entry for LRA.
      */
-    @PutMapping(value = "/after", consumes = "text/plain")
+    @PUT
+    @Path("/after")
+    @Consumes("text/plain")
     @AfterLRA
-    public ResponseEntity<String> afterLRA(@RequestHeader(LRA_HTTP_ENDED_CONTEXT_HEADER) String lraId,
+    public Response afterLRA(@HeaderParam(LRA_HTTP_ENDED_CONTEXT_HEADER) String lraId,
                                            String status) throws Exception {
         log.info("After LRA Called : " + lraId);
         AccountTransferDAO.instance().afterLRA(lraId, status, WITHDRAW);
-        return ResponseEntity.ok("");
+        return Response.ok("").build();
     }
 }

@@ -6,12 +6,10 @@ package helidon.cloudbank.account;
 import java.util.Date;
 
 import jakarta.persistence.*;
-//import lombok.Data;
-//import lombok.NoArgsConstructor;
-
 
 //@Data
 //@NoArgsConstructor
+
 @Entity
 @Table(name = "ACCOUNTS")
 @NamedQueries({
@@ -51,6 +49,62 @@ public class Account {
     @Column(name = "ACCOUNT_BALANCE")
     private long accountBalance;
 
+    public long getAccountId() {
+        return accountId;
+    }
+
+    public void setAccountId(long accountId) {
+        this.accountId = accountId;
+    }
+
+    public String getAccountName() {
+        return accountName;
+    }
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
+    }
+
+    public String getAccountType() {
+        return accountType;
+    }
+
+    public void setAccountType(String accountType) {
+        this.accountType = accountType;
+    }
+
+    public String getAccountCustomerId() {
+        return accountCustomerId;
+    }
+
+    public void setAccountCustomerId(String accountCustomerId) {
+        this.accountCustomerId = accountCustomerId;
+    }
+
+    public Date getAccountOpenedDate() {
+        return accountOpenedDate;
+    }
+
+    public void setAccountOpenedDate(Date accountOpenedDate) {
+        this.accountOpenedDate = accountOpenedDate;
+    }
+
+    public String getAccountOtherDetails() {
+        return accountOtherDetails;
+    }
+
+    public void setAccountOtherDetails(String accountOtherDetails) {
+        this.accountOtherDetails = accountOtherDetails;
+    }
+
+    public long getAccountBalance() {
+        return accountBalance;
+    }
+
+    public void setAccountBalance(long accountBalance) {
+        this.accountBalance = accountBalance;
+    }
+
     /**
      * Create Account object.
      * 
@@ -70,7 +124,5 @@ public class Account {
         super();
     }
 
-    public long getAccountId() {
-        return accountId;
-    }
+
 }

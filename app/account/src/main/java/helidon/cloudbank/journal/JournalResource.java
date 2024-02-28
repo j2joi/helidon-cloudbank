@@ -6,6 +6,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,11 +30,11 @@ public class JournalResource {
         try {
             Journal newJournalEntry = jrnlService.saveAndFlush(journalEntry);
             return Response.ok(newJournalEntry,
-                    Response.Status.CREATED.getReasonPhrase())
+                    Status.CREATED.getReasonPhrase())
                     .build();
         } catch (Exception e) {
             return Response.ok(null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }
@@ -64,14 +65,14 @@ public class JournalResource {
                 newJournalEntry.setJournalType("DEPOSIT");
                 jrnlService.saveAndFlush(newJournalEntry);
                 return Response.ok(newJournalEntry,
-                        Response.Status.OK.getReasonPhrase())
+                        Status.OK.getReasonPhrase())
                         .build();
             } else {
                 return Response.accepted(new Journal()).build();
             }
         } catch (Exception e) {
             return Response.ok(null,
-                    Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
         }
     }

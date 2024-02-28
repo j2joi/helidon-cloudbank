@@ -20,7 +20,9 @@ import jakarta.persistence.*;
         @NamedQuery(name = "deleteById",
                 query = "Delete from Account a where a.accountId = :accountId"),
         @NamedQuery(name = "findByAccountId",
-                query = "Select a from Journal a where a.accountId = :accountId")
+                query = "Select a from Journal a where a.accountId = :accountId"),
+        @NamedQuery(name = "findJournalByLraIdAndJournalType",
+                query = "Select a from Journal a where a.lraId = :lraId and a.journalType = :journalType")
 })
 // @Data
 // @NoArgsConstructor
@@ -64,6 +66,50 @@ public class Journal {
         this.accountId = accountId;
         this.lraId = lraId;
         this.lraState = lraState;
+        this.journalAmount = journalAmount;
+    }
+
+    public long getJournalId() {
+        return journalId;
+    }
+
+    public void setJournalId(long journalId) {
+        this.journalId = journalId;
+    }
+
+    public String getJournalType() {
+        return journalType;
+    }
+
+    public long getAccountId() {
+        return accountId;
+    }
+
+    public void setAccountId(long accountId) {
+        this.accountId = accountId;
+    }
+
+    public String getLraId() {
+        return lraId;
+    }
+
+    public void setLraId(String lraId) {
+        this.lraId = lraId;
+    }
+
+    public String getLraState() {
+        return lraState;
+    }
+
+    public void setLraState(String lraState) {
+        this.lraState = lraState;
+    }
+
+    public long getJournalAmount() {
+        return journalAmount;
+    }
+
+    public void setJournalAmount(long journalAmount) {
         this.journalAmount = journalAmount;
     }
 
