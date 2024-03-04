@@ -78,7 +78,7 @@ module "dr" {
   kubeproxy_mode    = "iptables"
   worker_pool_mode  = "node-pool"
   worker_pools      = var.nodepools
-  worker_cloud_init = var.worker_cloud_init
+  worker_cloud_init = local.worker_cloud_init
   worker_image_type = "oke"
 
   # oke load balancers

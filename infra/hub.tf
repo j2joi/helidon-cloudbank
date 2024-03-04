@@ -6,7 +6,7 @@ module "hub" {
   source  = "oracle-terraform-modules/oke/oci"
   version = "5.1.1"
 
-  count = lookup(lookup(var.clusters, "hub"), "enabled") ? 1: 0
+  count = lookup(lookup(var.clusters, "hub"), "enabled") ? 1 : 0
 
   home_region = var.home_region
   region      = lookup(local.regions, lookup(lookup(var.clusters, "hub"), "region"))
@@ -80,9 +80,19 @@ module "hub" {
   allow_worker_ssh_access = true
   kubeproxy_mode          = "iptables"
   worker_pool_mode        = "node-pool"
-  worker_pools            = var.nodepools
-  worker_cloud_init       = var.worker_cloud_init
-  worker_image_type       = "oke"
+  worker_pools = {
+    ci-1 = {
+      description      = "node pool to run Tekton"
+      shape            = "VM.Standard.E4.Flex",
+      ocpus            = 2,
+      memory           = 64,
+      size             = 2,
+      boot_volume_size = 150,
+    }
+  }
+
+  worker_cloud_init = local.worker_cloud_init
+  worker_image_type = "oke"
 
   # oke load balancers
   load_balancers          = "both"
