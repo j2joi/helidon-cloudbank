@@ -1,0 +1,19 @@
+resources:
+- coordinator.yaml
+# - tcs-config.yaml
+# - istio-network.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+images:
+- name: lra-coordinator
+  newName: iad.ocir.io/idi2cuxxbkto/helidon/lra-coordinator
+  newTag: v0.0.1
+configMapGenerator:
+- literals:
+  - LOGGING_LEVEL=info
+  - HTTP_TRACE_ENABLED=true
+  - STORAGE_TYPE=memory
+  - LISTEN_ADDR="0.0.0.0:8080"
+  name: tcs-config
+  options:
+    disableNameSuffixHash: true
