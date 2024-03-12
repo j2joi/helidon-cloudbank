@@ -37,7 +37,6 @@ COMMON_SELF_DIR := $(dir $(lastword $(MAKEFILE_LIST)))
 TAG ?= "v0.0.1"
 NS ?= helidon
 IMG_NAME ?= lra-coordinator
-#iad.ocir.io/idi2cuxxbkto/helidon/lra-coordinator
 IMG ?= ${DOCKER_REPO}/$(NAMESPACE)/helidon/lra-coordinator:$(TAG)
 
 

@@ -33,3 +33,4 @@ docs/book
 # helidon
 **/.helidon
 **/target
+*.idea
