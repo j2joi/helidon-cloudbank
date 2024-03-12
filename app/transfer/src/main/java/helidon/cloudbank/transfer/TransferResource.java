@@ -8,6 +8,7 @@ import java.util.logging.Logger;
 
 import org.eclipse.microprofile.lra.LRAResponse;
 import org.eclipse.microprofile.lra.annotation.Compensate;
+import org.eclipse.microprofile.lra.annotation.Complete;
 import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -51,7 +52,7 @@ public class TransferResource {
 
     @PUT
     @Path("/start")
-    @LRA(value = LRA.Type.REQUIRES_NEW, timeLimit = 30, timeUnit = ChronoUnit.SECONDS, end = false)
+    @LRA(value = LRA.Type.REQUIRES_NEW, timeLimit = 50, timeUnit = ChronoUnit.SECONDS, end = true)
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperation operation)
@@ -72,16 +73,24 @@ public class TransferResource {
         logger.info(String.format("Withdrawing %s from %s", amount, fromAccount));
 
         withdrawTarget = ClientBuilder.newClient().target(transferProvider.getWithdrawUrl());
-
-        Response withdrawRes = withdrawTarget
-                .request()
-                .put(Entity.entity(new AccountOperation(fromAccount, amount), MediaType.APPLICATION_JSON_TYPE));
-
-        if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-            throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
-                    .tag("Withdrawal failed.")
-                    .build());
-        }
+        logger.info(String.format("Client Builder %s from %s", amount, fromAccount));
+        Response withdrawRes = null;
+        // try {
+            withdrawRes = withdrawTarget
+                    .request()
+                    .post(Entity.entity(new AccountOperation(fromAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+            logger.info(String.format("Withdraw Request Post to Account Service %s from %s", amount, fromAccount));
+            if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+                throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
+                        .tag("Withdrawal failed.")
+                        .build());
+            }
+        // } catch (Exception e) {
+        //     // TODO Auto-generated catch block
+        //     e.printStackTrace();
+        // }
+        logger.info(String.format("Withdraw Request Completed : Account %s from %s", amount, fromAccount));
+        
     }
 
     private void deposit(long toAccount, BigDecimal amount) {
@@ -89,21 +98,32 @@ public class TransferResource {
         logger.info(String.format("Depositing %s from %s", amount, toAccount));
 
         depositTarget = ClientBuilder.newClient().target(transferProvider.getDepositUrl());
-
-        Response depositRes = depositTarget
-                .request()
-                .put(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
-        if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-            throw new WebApplicationException(Response.status(depositRes.getStatusInfo().getStatusCode())
-                    .tag("Deposit failed.")
-                    .build());
-        }
+        // try {
+            Response depositRes = depositTarget
+                    .request()
+                    .post(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+            if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+                throw new WebApplicationException(Response.status(depositRes.getStatusInfo().getStatusCode())
+                        .tag("Deposit failed.")
+                        .build());
+            }
+        // } catch (Exception e) {
+        //     // TODO Auto-generated catch block
+        //     e.printStackTrace();
+        // }
+    
     }
 
     @Compensate
     public Response compensate(URI lraId) {
         logger.log(Level.SEVERE, "LRA id: {0} compensated", lraId);
         return LRAResponse.compensated();
+    }
+    
+    @Complete
+    public Response complete(URI lraid) {
+        logger.log(Level.INFO, "LRA id: {0} complete", lraid);
+        return LRAResponse.completed();
     }
 
     public record TransferOperation(BigDecimal amount, long from, long to) {

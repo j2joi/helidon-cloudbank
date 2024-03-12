@@ -2,6 +2,7 @@ package helidon.cloudbank.account;
 
 import helidon.cloudbank.journal.Journal;
 import helidon.cloudbank.journal.JournalService;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
@@ -12,12 +13,16 @@ import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
 import java.util.Optional;
 
 
-
+@ApplicationScoped
 public class AccountTransferDAO {
-
-    private static AccountTransferDAO singleton;
-    final AccountService accountSvc;
-    final JournalService journalSvc;
+    // @Inject
+    // private AccountTransferDAO singleton;
+    // final AccountService accountSvc;
+    // final JournalService journalSvc;
+    // @Inject
+    private final AccountService accountSvc;
+    // @Inject
+    private final JournalService journalSvc;
 
     Logger log = LoggerFactory.getLogger(helidon.cloudbank.account.AccountTransferDAO.class.getName());
 
@@ -31,14 +36,17 @@ public class AccountTransferDAO {
     public AccountTransferDAO(AccountService accountSvc, JournalService journalSvc) {
         this.accountSvc = accountSvc;
         this.journalSvc = journalSvc;
-        singleton = this;
+        // singleton = this;
         log.info("AccountTransferDAO accountSvc = " + accountSvc
                 + ", journalSvc = " + journalSvc);
     }
 
-    public static AccountTransferDAO instance() {
-        return singleton;
-    }
+    // public static AccountTransferDAO instance() {
+    //     // if (singleton == null){
+    //     //     LoggerFactory.getLogger(helidon.cloudbank.account.AccountTransferDAO.class.getName()).info("AccountTransfer DAO is null");;
+    //     // }        
+    //     return singleton;
+    // }
 
     /**
      * Get status od LRA participant.
@@ -146,6 +154,10 @@ public class AccountTransferDAO {
 
     public void saveJournal(Journal journal) {
         journalSvc.save(journal);
+    }
+    
+    public Journal saveAndFlushJournal(Journal journal) {
+        return journalSvc.saveAndFlush(journal);
     }
 
 }

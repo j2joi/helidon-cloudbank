@@ -6,7 +6,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 images:
 - name: lra-coordinator
-  newName: iad.ocir.io/idi2cuxxbkto/helidon/lra-coordinator
+  newName: lra-coordinator
   newTag: v0.0.1
 configMapGenerator:
 - literals:
@@ -14,6 +14,7 @@ configMapGenerator:
   - HTTP_TRACE_ENABLED=true
   - STORAGE_TYPE=memory
   - LISTEN_ADDR="0.0.0.0:8080"
+  - INTERNAL_ADDR="http://lra-coordinator-joi:8080"
   name: tcs-config
   options:
     disableNameSuffixHash: true

@@ -1,0 +1,71 @@
+# Copyright (c) 2024, Oracle and/or its affiliates.
+# Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: account
+  labels:
+    app: account
+spec:
+  type: ClusterIP
+  selector:
+    app: account
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: account
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account
+  template:
+    metadata:
+      labels:
+        app: account
+        version: v1
+    spec:
+      containers:
+      - name: account
+        image: account:v0.0.1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: javax.sql.DataSource.cloudbank.dataSource.user
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: user  #cloudbank
+        - name: javax.sql.DataSource.cloudbank.dataSource.password
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: password #WEL_come_123
+        - name: javax.sql.DataSource.cloudbank.dataSourceClassName
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: className
+        - name: javax.sql.DataSource.cloudbank.dataSource.url
+          valueFrom:
+            secretKeyRef:
+              name: cloudbank-atp
+              key: url              
+      #   volumeMounts:
+      #   - mountPath: /shared
+      #     name: wallet
+      #     readOnly: true
+      # volumes:
+      #   - name: wallet
+      #     secret:
+      #       defaultMode: 420
+      #       secretName: wallet # name of secret container wallet
+
+
