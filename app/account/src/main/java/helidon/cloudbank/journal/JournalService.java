@@ -1,14 +1,11 @@
 package helidon.cloudbank.journal;
 
-import helidon.cloudbank.account.Account;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.NamedQueries;
-import jakarta.persistence.NamedQuery;
-import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class JournalService {
@@ -23,12 +20,14 @@ public class JournalService {
     public List<Journal> findByAccountId(long accountId) {
         return repository.findJournalByAccountId(accountId);
     }
+
     @Transactional(Transactional.TxType.REQUIRED)
     public Journal saveAndFlush(Journal journal) {
         return repository.saveAndFlush(journal);
     }
+
     @Transactional(Transactional.TxType.REQUIRED)
-    public void save(Journal journal) { 
+    public void save(Journal journal) {
         repository.save(journal);
     }
 
@@ -43,8 +42,4 @@ public class JournalService {
     public Journal findJournalByLraIdAndJournalType(String lraId, String journalType) {
         return repository.findJournalByLraIdAndJournalType(lraId, journalType);
     }
-    
-
-
-
 }

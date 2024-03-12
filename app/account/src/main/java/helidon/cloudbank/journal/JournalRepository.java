@@ -3,15 +3,11 @@ package helidon.cloudbank.journal;
 import java.util.List;
 import java.util.Optional;
 
-import helidon.cloudbank.account.Account;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
-
-import jakarta.persistence.FlushModeType;
-
 
 @ApplicationScoped
 public class JournalRepository {
@@ -19,10 +15,6 @@ public class JournalRepository {
     @PersistenceContext(unitName = "journal")
     private EntityManager entityManager;
 
-    // public JournalRepository(EntityManager entityManager) {
-    //     this.entityManager = entityManager;
-    //     entityManager.setFlushMode(FlushModeType.AUTO);
-    // }
     @Transactional(Transactional.TxType.REQUIRED)
     public Journal saveAndFlush(Journal journal) {
         entityManager.persist(journal);
@@ -41,7 +33,7 @@ public class JournalRepository {
 
     public Journal findJournalByLraIdAndJournalType(String lraId, String journalType) {
         TypedQuery<Journal> query = entityManager.createNamedQuery("findJournalByLraIdAndJournalType", Journal.class);
-        query.setParameter("lraId",lraId);
+        query.setParameter("lraId", lraId);
         query.setParameter("journalType", journalType);
         return query.getSingleResult();
     }
@@ -49,5 +41,4 @@ public class JournalRepository {
     public void save(Journal journal) {
         entityManager.merge(journal);
     }
-
 }

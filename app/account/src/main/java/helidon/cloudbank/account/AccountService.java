@@ -1,11 +1,10 @@
 package helidon.cloudbank.account;
 
+import java.util.List;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-
-import java.util.List;
-import java.util.Optional;
 
 @ApplicationScoped
 public class AccountService {
@@ -22,8 +21,6 @@ public class AccountService {
     }
 
     public void save(Account account) {
-    // public Account save(Account account) {
-        // return saveAndFlush(account);
         repository.save(account);
     }
 

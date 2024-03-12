@@ -1,5 +1,8 @@
 package helidon.cloudbank.journal;
 
+import java.util.List;
+import java.util.Optional;
+
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -8,12 +11,10 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
-import java.util.List;
-import java.util.Optional;
-
 public class JournalResource {
 
     private final JournalService jrnlService;
+
     @Inject
     public JournalResource(JournalService jrnlService) {
         this.jrnlService = jrnlService;
@@ -21,6 +22,7 @@ public class JournalResource {
 
     /**
      * Create a Journal entry.
+     *
      * @param journalEntry Journal object
      * @return HTTP Status Code
      */
@@ -41,6 +43,7 @@ public class JournalResource {
 
     /**
      * Find Journal entries by Account Id.
+     *
      * @param accountId Account Id
      * @return Journal object(s)
      */
@@ -52,6 +55,7 @@ public class JournalResource {
 
     /**
      * Clears the Journal Entry.
+     *
      * @param journalId Journal Id
      * @return HTTP Status Code
      */
@@ -76,5 +80,4 @@ public class JournalResource {
                     .build();
         }
     }
-
 }

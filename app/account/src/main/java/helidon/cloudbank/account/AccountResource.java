@@ -1,30 +1,24 @@
 package helidon.cloudbank.account;
 
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import helidon.cloudbank.journal.Journal;
 import helidon.cloudbank.journal.JournalService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
-
-
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 @Path("/api/v1")
 @RequestScoped
@@ -42,13 +36,15 @@ public class AccountResource {
 
     @GET
     @Path("/accounts")
-    public List<Account> getAllAccounts()  {
+    public List<Account> getAllAccounts() {
         return acctService.findAll();
     }
 
     /**
      * Create an account.
+     *
      * @param account Account object
+     * @param uriInfo
      * @return Http Status Code
      */
     @POST
@@ -75,6 +71,7 @@ public class AccountResource {
 
     /**
      * Find an account by Account Id.
+     *
      * @param accountId Account Id
      * @return An account
      */
@@ -84,12 +81,12 @@ public class AccountResource {
         Optional<Account> accountData = acctService.findByAccountId(accountId);
         try {
             return accountData.map(account -> Response.ok(
-                                                account,
-                                                Response.Status.OK.getReasonPhrase())
-                                                .build())
+                    account,
+                    Response.Status.OK.getReasonPhrase())
+                    .build())
                     .orElseGet(() -> Response.ok()
-                                        .status(Response.Status.NOT_FOUND)
-                                        .build());
+                    .status(Response.Status.NOT_FOUND)
+                    .build());
         } catch (Exception e) {
             return Response.ok(
                     null,
@@ -100,6 +97,7 @@ public class AccountResource {
 
     /**
      * Find an account by customer Id.
+     *
      * @param customerId Customer Id
      * @return A list opf Account(s)
      */
@@ -107,16 +105,16 @@ public class AccountResource {
     @Path("/account/getAccounts/{customerId}")
     public Response getAccountsByCustomerId(@PathParam("customerId") String customerId) {
         try {
-            List<Account> accountData = new ArrayList<Account>();
+            List<Account> accountData = new ArrayList<>();
             accountData.addAll(acctService.findByAccountCustomerId(customerId));
             if (accountData.isEmpty()) {
                 return Response.status(Response.Status.NO_CONTENT).build();
             }
             return Response.ok(accountData,
-                            Status.OK.getReasonPhrase())
-                            .build();
+                    Status.OK.getReasonPhrase())
+                    .build();
         } catch (Exception e) {
-            return Response.ok (
+            return Response.ok(
                     null,
                     Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
@@ -125,6 +123,7 @@ public class AccountResource {
 
     /**
      * Delete an Account with specific Id.
+     *
      * @param accountId Account ID
      * @return HTTP Status Code
      */
@@ -144,6 +143,7 @@ public class AccountResource {
 
     /**
      * Get transactions (Journal) for an Account Id.
+     *
      * @param accountId Account Id
      * @return List of Journal object(s)
      */
@@ -151,7 +151,7 @@ public class AccountResource {
     @Path("/account/{accountId}/transactions")
     public Response getTransactions(@PathParam("accountId") long accountId) {
         try {
-            List<Journal> transactions = new ArrayList<Journal>();
+            List<Journal> transactions = new ArrayList<>();
             transactions.addAll(jrnlService.findByAccountId(accountId));
             if (transactions.isEmpty()) {
                 return Response.status(Response.Status.NO_CONTENT).build();
@@ -166,6 +166,7 @@ public class AccountResource {
 
     /**
      * Create a Journal entry.
+     *
      * @param journalEntry Journal object
      * @return HTTP Status Code
      */
@@ -184,6 +185,7 @@ public class AccountResource {
 
     /**
      * Find Journal entries by Account Id.
+     *
      * @param accountId Account Id
      * @return Journal object(s)
      */
@@ -195,6 +197,7 @@ public class AccountResource {
 
     /**
      * Clears the Journal Entry.
+     *
      * @param journalId Journal Id
      * @return HTTP Status Code
      */
