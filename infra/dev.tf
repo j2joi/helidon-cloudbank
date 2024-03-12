@@ -77,8 +77,17 @@ module "dev" {
   # node pools
   kubeproxy_mode    = "iptables"
   worker_pool_mode  = "node-pool"
-  worker_pools      = var.nodepools
-  worker_cloud_init = var.worker_cloud_init
+    worker_pools = {
+    cloudbank-1 = {
+      description      = "node pool to run Tekton"
+      shape            = "VM.Standard.E4.Flex",
+      ocpus            = 2,
+      memory           = 64,
+      size             = 3,
+      boot_volume_size = 150,
+    }
+  }
+  worker_cloud_init = local.worker_cloud_init
   worker_image_type = "oke"
 
   # oke load balancers

@@ -21,8 +21,10 @@ public class AccountService {
         return repository.saveAndFlush(account);
     }
 
-    public Account save(Account account) {
-        return saveAndFlush(account);
+    public void save(Account account) {
+    // public Account save(Account account) {
+        // return saveAndFlush(account);
+        repository.save(account);
     }
 
     public List<Account> findAll() {

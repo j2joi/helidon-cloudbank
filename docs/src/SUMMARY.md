@@ -2,6 +2,7 @@
 
 - [Getting Started](./gs/intro.md)
 - [Infrastructure Guide](./infra/gs.md)
+  - [Hub](./infra/hub.md)
 - [Application Development Guide]()
 - [Deployment Guide]()
 - [Observability Guide]()

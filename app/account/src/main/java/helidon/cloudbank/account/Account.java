@@ -10,7 +10,7 @@ import jakarta.persistence.*;
 //@Data
 //@NoArgsConstructor
 
-@Entity
+@Entity(name = "Account")
 @Table(name = "ACCOUNTS")
 @NamedQueries({
         @NamedQuery(name="getAccounts",
@@ -18,7 +18,7 @@ import jakarta.persistence.*;
         @NamedQuery (name="findAcctById",
                 query = "Select a from Account a where a.accountId = :accountId"),
         @NamedQuery(name="findAcctByCustomerId",
-                query = "Select a from Account a where a.accountCustomerId = :customerId"),
+                query = "Select a from Account a where a.accountCustomerId = :accountCustomerId"),
         @NamedQuery(name = "deleteById",
             query = "Delete from Account a where a.accountId = :accountId")
 })
@@ -39,7 +39,7 @@ public class Account {
     @Column(name = "CUSTOMER_ID")
     private String accountCustomerId;
 
-    @GeneratedValue
+    // @GeneratedValue
     @Column(name = "ACCOUNT_OPENED_DATE", updatable = false, insertable = false)
     private Date accountOpenedDate;
 
