@@ -5,10 +5,14 @@ package helidon.cloudbank.account;
 
 import java.util.Date;
 
-import jakarta.persistence.*;
-
-//@Data
-//@NoArgsConstructor
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
 
 @Entity(name = "Account")
 @Table(name = "ACCOUNTS")
@@ -39,7 +43,6 @@ public class Account {
     @Column(name = "CUSTOMER_ID")
     private String accountCustomerId;
 
-    // @GeneratedValue
     @Column(name = "ACCOUNT_OPENED_DATE", updatable = false, insertable = false)
     private Date accountOpenedDate;
 
@@ -123,6 +126,5 @@ public class Account {
     public Account() {
         super();
     }
-
 
 }

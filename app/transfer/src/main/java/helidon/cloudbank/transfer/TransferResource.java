@@ -74,23 +74,23 @@ public class TransferResource {
 
         withdrawTarget = ClientBuilder.newClient().target(transferProvider.getWithdrawUrl());
         logger.info(String.format("Client Builder %s from %s", amount, fromAccount));
-        Response withdrawRes = null;
+        Response withdrawRes;
         // try {
-            withdrawRes = withdrawTarget
-                    .request()
-                    .post(Entity.entity(new AccountOperation(fromAccount, amount), MediaType.APPLICATION_JSON_TYPE));
-            logger.info(String.format("Withdraw Request Post to Account Service %s from %s", amount, fromAccount));
-            if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-                throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
-                        .tag("Withdrawal failed.")
-                        .build());
-            }
+        withdrawRes = withdrawTarget
+                .request()
+                .post(Entity.entity(new AccountOperation(fromAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+        logger.info(String.format("Withdraw Request Post to Account Service %s from %s", amount, fromAccount));
+        if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+            throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
+                    .tag("Withdrawal failed.")
+                    .build());
+        }
         // } catch (Exception e) {
         //     // TODO Auto-generated catch block
         //     e.printStackTrace();
         // }
         logger.info(String.format("Withdraw Request Completed : Account %s from %s", amount, fromAccount));
-        
+
     }
 
     private void deposit(long toAccount, BigDecimal amount) {
@@ -99,19 +99,19 @@ public class TransferResource {
 
         depositTarget = ClientBuilder.newClient().target(transferProvider.getDepositUrl());
         // try {
-            Response depositRes = depositTarget
-                    .request()
-                    .post(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
-            if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
-                throw new WebApplicationException(Response.status(depositRes.getStatusInfo().getStatusCode())
-                        .tag("Deposit failed.")
-                        .build());
-            }
+        Response depositRes = depositTarget
+                .request()
+                .post(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
+        if (depositRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+            throw new WebApplicationException(Response.status(depositRes.getStatusInfo().getStatusCode())
+                    .tag("Deposit failed.")
+                    .build());
+        }
         // } catch (Exception e) {
         //     // TODO Auto-generated catch block
         //     e.printStackTrace();
         // }
-    
+
     }
 
     @Compensate
@@ -119,7 +119,7 @@ public class TransferResource {
         logger.log(Level.SEVERE, "LRA id: {0} compensated", lraId);
         return LRAResponse.compensated();
     }
-    
+
     @Complete
     public Response complete(URI lraid) {
         logger.log(Level.INFO, "LRA id: {0} complete", lraid);

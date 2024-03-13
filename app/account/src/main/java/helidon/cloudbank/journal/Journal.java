@@ -3,9 +3,6 @@
 
 package helidon.cloudbank.journal;
 
-import jakarta.persistence.Access;
-import jakarta.persistence.AccessType;
-import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,23 +10,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-
-import jakarta.persistence.*;
-//import lombok.Data;
-//import lombok.NoArgsConstructor;
 
 @Entity(name = "Journal")
 @Table(name = "JOURNAL")
-
 @NamedQueries({
         @NamedQuery(name="getJournals",
                 query = "Select a from Journal a"),
         @NamedQuery (name="findJournalById",
                 query = "Select a from Journal a where a.journalId = :journalId"),
-        // @NamedQuery(name="findAcctByCustomerId",
-        //         query = "Select a from Journal a where a.customerId = :customerId"),
         @NamedQuery(name = "deleteById",
                 query = "Delete from Journal a where a.accountId = :accountId"),
         @NamedQuery(name = "findByAccountId",
@@ -37,8 +26,6 @@ import jakarta.persistence.*;
         @NamedQuery(name = "findJournalByLraIdAndJournalType",
                 query = "Select a from Journal a where a.lraId = :lraId and a.journalType = :journalType")
 })
-// @Data
-// @NoArgsConstructor
 public class Journal {
 
     public static final String DEPOSIT = "Deposit";
@@ -140,7 +127,7 @@ public class Journal {
     }
 
     public Journal() {
-        // super();
+        
     }
 
     public void setJournalType(String journalType) {

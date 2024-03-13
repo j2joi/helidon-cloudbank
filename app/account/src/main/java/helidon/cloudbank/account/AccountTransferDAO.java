@@ -1,30 +1,25 @@
 package helidon.cloudbank.account;
 
+import java.util.Optional;
+import java.util.logging.Logger;
+
+import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
+
 import helidon.cloudbank.journal.Journal;
 import helidon.cloudbank.journal.JournalService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
-import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
-
-import java.util.Optional;
-
 
 @ApplicationScoped
 public class AccountTransferDAO {
-    // @Inject
-    // private AccountTransferDAO singleton;
-    // final AccountService accountSvc;
-    // final JournalService journalSvc;
-    // @Inject
+
     private final AccountService accountSvc;
-    // @Inject
+    
     private final JournalService journalSvc;
 
-    Logger log = LoggerFactory.getLogger(helidon.cloudbank.account.AccountTransferDAO.class.getName());
+    private static final Logger logger = Logger.getLogger(AccountTransferDAO.class.getName());
 
     /**
      * Initialize account and journal repository.
@@ -36,17 +31,8 @@ public class AccountTransferDAO {
     public AccountTransferDAO(AccountService accountSvc, JournalService journalSvc) {
         this.accountSvc = accountSvc;
         this.journalSvc = journalSvc;
-        // singleton = this;
-        log.info("AccountTransferDAO accountSvc = " + accountSvc
-                + ", journalSvc = " + journalSvc);
+        logger.info(String.format("AccountTransferDAO accountSvc: %s, journalSvc: %s", accountSvc,journalSvc));
     }
-
-    // public static AccountTransferDAO instance() {
-    //     // if (singleton == null){
-    //     //     LoggerFactory.getLogger(helidon.cloudbank.account.AccountTransferDAO.class.getName()).info("AccountTransfer DAO is null");;
-    //     // }        
-    //     return singleton;
-    // }
 
     /**
      * Get status od LRA participant.
@@ -56,14 +42,22 @@ public class AccountTransferDAO {
      */
     public static String getStatusString(ParticipantStatus status) {
         return switch (status) {
-            case Compensated -> "Compensated";
-            case Completed -> "Completed";
-            case FailedToCompensate -> "Failed to Compensate";
-            case FailedToComplete -> "Failed to Complete";
-            case Active -> "Active";
-            case Compensating -> "Compensating";
-            case Completing -> "Completing";
-            default -> "Unknown";
+            case Compensated ->
+                "Compensated";
+            case Completed ->
+                "Completed";
+            case FailedToCompensate ->
+                "Failed to Compensate";
+            case FailedToComplete ->
+                "Failed to Complete";
+            case Active ->
+                "Active";
+            case Compensating ->
+                "Compensating";
+            case Completing ->
+                "Completing";
+            default ->
+                "Unknown";
         };
     }
 
@@ -75,26 +69,34 @@ public class AccountTransferDAO {
      */
     public static ParticipantStatus getStatusFromString(String statusString) {
         return switch (statusString) {
-            case "Compensated" -> ParticipantStatus.Compensated;
-            case "Completed" -> ParticipantStatus.Completed;
-            case "Failed to Compensate" -> ParticipantStatus.FailedToCompensate;
-            case "Failed to Complete" -> ParticipantStatus.FailedToComplete;
-            case "Active" -> ParticipantStatus.Active;
-            case "Compensating" -> ParticipantStatus.Compensating;
-            case "Completing" -> ParticipantStatus.Completing;
-            default -> null;
+            case "Compensated" ->
+                ParticipantStatus.Compensated;
+            case "Completed" ->
+                ParticipantStatus.Completed;
+            case "Failed to Compensate" ->
+                ParticipantStatus.FailedToCompensate;
+            case "Failed to Complete" ->
+                ParticipantStatus.FailedToComplete;
+            case "Active" ->
+                ParticipantStatus.Active;
+            case "Compensating" ->
+                ParticipantStatus.Compensating;
+            case "Completing" ->
+                ParticipantStatus.Completing;
+            default ->
+                null;
         };
     }
 
     public void saveAccount(Account account) {
-        log.info("saveAccount account" + account.getAccountId() + " account" + account.getAccountBalance());
+        logger.info(String.format("saveAccount: %s, balance: %s", account.getAccountId(),account.getAccountBalance()));
         accountSvc.save(account);
     }
 
     /**
      * TO-DO.
      *
-     * @param lraId       LRA Id
+     * @param lraId LRA Id
      * @param journalType Journal Type
      * @return Participant Status
      * @throws Exception Exception
@@ -115,8 +117,8 @@ public class AccountTransferDAO {
     /**
      * Update the LRA status in the journal table during the "after LRA" phase.
      *
-     * @param lraId       LRA Id
-     * @param status      Status
+     * @param lraId LRA Id
+     * @param status Status
      * @param journalType Journal Type
      * @throws Exception Exception
      */
@@ -155,9 +157,8 @@ public class AccountTransferDAO {
     public void saveJournal(Journal journal) {
         journalSvc.save(journal);
     }
-    
+
     public Journal saveAndFlushJournal(Journal journal) {
         return journalSvc.saveAndFlush(journal);
     }
-
 }
