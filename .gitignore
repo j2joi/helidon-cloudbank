@@ -1,3 +1,4 @@
+*.DS_Store
 #  Local .terraform directories
 **/.terraform/*
 
@@ -18,9 +19,18 @@ generated/**
 
 .terraform.lock.hcl
 
+# Binaries for programs and plugins
+*.so
+*.dylib
+bin
+testbin/*
+Dockerfile.cross
+config/rendered
+
 # Generated mdbook documentation
 docs/book
 
 # helidon
 **/.helidon
 **/target
+*.idea
