@@ -144,11 +144,8 @@ kubectl create secret docker-registry $SECRET_NAME -n $SECRET_NAMESPACE --docker
 3. Add the following annotation to the secret:
 
 ```
-apiVersion: v1
-...
-metadata:
-  annotations:
-    tekton.dev/docker-0: https://iad.ocir.io
+kubectl annotate -n tekton-pipelines secret ocirsecret \
+  "tekton.dev/docker-0=https://iad.ocir.io"
 ```
 
 3. Create a ServiceAccount and ClusterRoleBinding:
@@ -162,11 +159,25 @@ kubectl create clusterrolebinding tekton-sa --clusterrole=cluster-admin --servic
 4. Edit the service account and under secrets, add the secret name:
 
 ```
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: tekton-sa
-  namespace: tekton-pipelines
-secrets:
-- name: ocirsecret
+kubectl -n tekton-pipelines patch serviceaccount tekton-sa   -p '{"secrets": [{"name": "ocirsecret"}]}'
+```
+
+## Install Tekton Tasks
+
+1. Install git-clone:
+
+```
+kubectl -n tekton-pipelines apply -f https://raw.githubusercontent.com/tektoncd/catalog/main/task/git-clone/0.9/git-clone.yaml
+```
+
+2. Install maven:
+
+```
+kubectl -n tekton-pipelines apply -f https://raw.githubusercontent.com/tektoncd/catalog/main/task/maven/0.3/maven.yaml
+```
+
+3. Install buildah:
+
+```
+kubectl -n tekton-pipelines apply -f https://raw.githubusercontent.com/tektoncd/catalog/main/task/buildah/0.7/buildah.yaml
 ```
