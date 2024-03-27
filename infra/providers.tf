@@ -14,7 +14,7 @@ provider "oci" {
 provider "oci" {
   fingerprint         = var.api_fingerprint
   private_key_path    = var.api_private_key_path
-  region              = local.regions["ashburn"]
+  region              = lookup(local.regions, lookup(lookup(var.clusters, "hub"), "region"))
   tenancy_ocid        = var.tenancy_id
   user_ocid           = var.user_id
   alias               = "hub"
@@ -24,7 +24,7 @@ provider "oci" {
 provider "oci" {
   fingerprint         = var.api_fingerprint
   private_key_path    = var.api_private_key_path
-  region              = local.regions["chicago"]
+  region              = lookup(local.regions, lookup(lookup(var.clusters, "dev"), "region"))
   tenancy_ocid        = var.tenancy_id
   user_ocid           = var.user_id
   alias               = "dev"
@@ -34,7 +34,7 @@ provider "oci" {
 provider "oci" {
   fingerprint         = var.api_fingerprint
   private_key_path    = var.api_private_key_path
-  region              = local.regions["sanjose"]
+  region              = lookup(local.regions, lookup(lookup(var.clusters, "prod"), "region"))
   tenancy_ocid        = var.tenancy_id
   user_ocid           = var.user_id
   alias               = "prod"
@@ -44,7 +44,7 @@ provider "oci" {
 provider "oci" {
   fingerprint         = var.api_fingerprint
   private_key_path    = var.api_private_key_path
-  region              = local.regions["phoenix"]
+  region              = lookup(local.regions, lookup(lookup(var.clusters, "dr"), "region"))
   tenancy_ocid        = var.tenancy_id
   user_ocid           = var.user_id
   alias               = "dr"
