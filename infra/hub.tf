@@ -81,12 +81,12 @@ module "hub" {
   kubeproxy_mode          = "iptables"
   worker_pool_mode        = "node-pool"
   worker_pools = {
-    ci-1 = {
+    tkn-1 = {
       description      = "node pool to run Tekton"
       shape            = "VM.Standard.E4.Flex",
       ocpus            = 2,
       memory           = 64,
-      size             = 2,
+      size             = 3,
       boot_volume_size = 150,
     }
   }
