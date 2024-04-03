@@ -1,5 +1,6 @@
 package helidon.cloudbank.withdraw;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -54,7 +55,7 @@ public class WithdrawResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response withdraw(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperation operation) {
         long accountId = operation.account();
-        long withdrawAmount = operation.amount();
+        BigDecimal withdrawAmount = BigDecimal.valueOf(operation.amount());
 
         String slraId = lraId.get().toString();
         logger.info(String.format("Action %s: Withdrawing $%s from %s", slraId, withdrawAmount, accountId));
@@ -72,7 +73,7 @@ public class WithdrawResource {
             return Response.ok("Withdraw failed: account does not exist").build();
         }
 
-        if (account.get().getAccountBalance() < withdrawAmount) {
+        if (account.get().getAccountBalance().compareTo(withdrawAmount) < 0) {
             logger.info(String.format("Insufficient funds in account %s.", accountId));
             dao.saveAndFlushJournal(
                     new Journal(
@@ -83,9 +84,9 @@ public class WithdrawResource {
                             AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
             return Response.ok("withdraw failed: insufficient funds").build();
         }
-        logger.info(String.format("Origin account current balance: %s, new balance:", account.get().getAccountBalance(), (account.get().getAccountBalance() - withdrawAmount)));
+        logger.info(String.format("Origin account current balance: %s, new balance:", account.get().getAccountBalance(), (account.get().getAccountBalance().subtract(withdrawAmount))));
 
-        account.get().setAccountBalance(account.get().getAccountBalance() - withdrawAmount);
+        account.get().setAccountBalance(account.get().getAccountBalance().subtract(withdrawAmount));
 
         dao.saveAccount(account.get());
 
@@ -93,7 +94,7 @@ public class WithdrawResource {
                 new Journal(
                         WITHDRAW,
                         accountId,
-                        withdrawAmount,
+                        withdrawAmount.longValue(),
                         slraId,
                         AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
         return Response.ok("withdraw succeeded").build();
@@ -142,7 +143,7 @@ public class WithdrawResource {
         Optional<Account> account = dao.getAccountForAccountId(journal.getAccountId());
         if (!account.isEmpty()) {
 
-            account.get().setAccountBalance(account.get().getAccountBalance() + journal.getJournalAmount());
+            account.get().setAccountBalance(account.get().getAccountBalance().add(BigDecimal.valueOf(journal.getJournalAmount())));
 
             dao.saveAccount(account.get());
         }

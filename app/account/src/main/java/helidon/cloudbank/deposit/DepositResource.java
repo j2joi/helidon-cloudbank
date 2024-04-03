@@ -1,5 +1,6 @@
 package helidon.cloudbank.deposit;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -103,7 +104,7 @@ public class DepositResource {
         journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Completing));
 
         // update the account balance and journal entry...
-        account.get().setAccountBalance(account.get().getAccountBalance() + journal.getJournalAmount());
+        account.get().setAccountBalance(account.get().getAccountBalance().add(BigDecimal.valueOf(journal.getJournalAmount())));
 
         dao.saveAccount(account.get());
         journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Completed));

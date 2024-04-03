@@ -3,6 +3,7 @@
 
 package helidon.cloudbank.account;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import jakarta.persistence.Column;
@@ -41,7 +42,7 @@ public class Account {
     private String accountType;
 
     @Column(name = "CUSTOMER_ID")
-    private String accountCustomerId;
+    private long accountCustomerId;
 
     @Column(name = "ACCOUNT_OPENED_DATE", updatable = false, insertable = false)
     private Date accountOpenedDate;
@@ -50,7 +51,7 @@ public class Account {
     private String accountOtherDetails;
 
     @Column(name = "ACCOUNT_BALANCE")
-    private long accountBalance;
+    private BigDecimal accountBalance;
 
     public long getAccountId() {
         return accountId;
@@ -76,11 +77,11 @@ public class Account {
         this.accountType = accountType;
     }
 
-    public String getAccountCustomerId() {
+    public long getAccountCustomerId() {
         return accountCustomerId;
     }
 
-    public void setAccountCustomerId(String accountCustomerId) {
+    public void setAccountCustomerId(long accountCustomerId) {
         this.accountCustomerId = accountCustomerId;
     }
 
@@ -100,11 +101,11 @@ public class Account {
         this.accountOtherDetails = accountOtherDetails;
     }
 
-    public long getAccountBalance() {
+    public BigDecimal getAccountBalance() {
         return accountBalance;
     }
 
-    public void setAccountBalance(long accountBalance) {
+    public void setAccountBalance(BigDecimal accountBalance) {
         this.accountBalance = accountBalance;
     }
 
@@ -116,7 +117,7 @@ public class Account {
      * @param accountOtherDetails Other details about account
      * @param accountCustomerId   Account Customer ID
      */
-    public Account(String accountName, String accountType, String accountOtherDetails, String accountCustomerId) {
+    public Account(String accountName, String accountType, String accountOtherDetails, long accountCustomerId) {
         this.accountName = accountName;
         this.accountType = accountType;
         this.accountOtherDetails = accountOtherDetails;

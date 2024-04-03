@@ -26,7 +26,7 @@ import jakarta.persistence.Table;
 })
 public class Customer {
 
-    private int id;
+    private long id;
 
     private String name;
 
@@ -39,11 +39,11 @@ public class Customer {
     @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="user_sequence")
     @SequenceGenerator(name="user_sequence",sequenceName="USER_SEQ", allocationSize=1, initialValue=8)
     @Column(name = "ID", nullable = false, updatable = false)
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 

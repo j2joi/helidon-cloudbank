@@ -23,7 +23,7 @@ public class CustomerRepository {
     }
 
     public Optional<Customer> getCustomerById(String id) {
-        return Optional.ofNullable(entityManager.find(Customer.class, Integer.valueOf(id)));
+        return Optional.ofNullable(entityManager.find(Customer.class, Long.valueOf(id)));
     }
 
     public Optional<Customer> getCustomerByEmail(String email) {
