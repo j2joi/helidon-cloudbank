@@ -1,0 +1,22 @@
+resources:
+- account.yaml
+- service.yaml
+#- istio_network.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+images:
+- name: account
+  newName: account
+  newTag: v0.0.1
+namespace: default
+# replacements:
+# - source:
+#     name: instance-wallet
+#     kind: Secret
+#   targets:
+#   - select:
+#       kind: Deployment
+#       name: account
+#     fieldPaths:
+#     # - spec.template.spec.volumes.[name=creds].value
+#     - spec.template.spec.volumes.name

@@ -1,15 +1,189 @@
-# transfer
+<!-- 
+Copyright (c) 2024, Oracle and/or its affiliates.
+Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+ -->
 
-Helidon MP project that includes multiple REST operations and LRA.
+# Transfer Module
+
+Helidon MP application that uses JPA with an in-memory LRA coordinator
+
 
 ## Build and run
 
-
-With JDK21
+All build actions are managed inside a Module Makefile.  Makefile eventualy calls kustomize to create an overlay directory (OVERLAY_PATH) where kustomize.yaml will describe the replacement on kubernetes definitions at base directory. 
 ```bash
-mvn package
-java -jar target/transfer.jar
+$> cd app/transfer
+$> make container/release
+$> make transfer/release DRY_RUN=false
+
+===========> Generating manifests.. future use option
+Creating Overlay overys/k8s-secrets
+===========> Creating configmap with DB connection settings cloudbank-atp file overys/k8s-secrets/db_credentials.env
+./scripts/create-database-connection-secrets.sh run -output overys/k8s-secrets/db_credentials.env
+Generating Kubernetes env file with DB Connection Settings  "overys/k8s-secrets/db_credentials.env".
+Database connection settings: run
+Enter cloudbank database username: cloudbank
+Enter cloudbank database password: ************
+
+===========> Creating patch file mount volume wallet secret name
+===========> Order 5 - adding Mount volume Patch mount_patch.yaml
+gone
+===========> Deploying CloudBank transfer Module with Container Image=cloudbank/transfer:fdfb061
+cd overys/k8s-secrets && cloudbank/setup/../bin/kustomize edit set image transfer=cloudbank/transfer:fdfb061
+make deploy
+make[1]: Entering directory 'cloudbank/app/transfer'
+secret/cloudbank-atp-t4b5525mcc created
+service/transfer created
+deployment.apps/transfer created
+make[1]: Leaving directory 'cloudbank/app/transfer'
 ```
+
+## Building a Native Image
+
+The generation of native binaries requires an installation of GraalVM 22.1.0+.
+
+You can build a native binary using *make build/jar* target as follows:
+
+```bash
+$> make build/jar
+
+===========> Building Jar file
+mvn package -Dmaven.test.skip -Declipselink.weave.skip -Declipselink.weave.skip -DskipOpenApiGenerate
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: linux
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.version: 5.4
+[INFO] os.detected.version.major: 5
+[INFO] os.detected.version.minor: 4
+[INFO] os.detected.release: ol
+[INFO] os.detected.release.version: 8.6
+[INFO] os.detected.release.like.ol: true
+[INFO] os.detected.release.like.fedora: true
+[INFO] os.detected.classifier: linux-x86_64
+[INFO]
+[INFO] ---------------------< helidon.cloudbank:transfer >----------------------
+[INFO] Building transfer 1.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+```
+
+The generation of the executable binary may take a few minutes to complete depending on
+your hardware and operating system. When completed, the executable file will be available
+under the `target` directory and be named after the artifact ID you have chosen during the
+project generation phase.
+
+
+## Building Container Image
+
+You can build a native binary using *make container/build* target as follows:
+Optional Attributes
+IMG_TAG if not set, value set to GIT_HASH
+CONTAINER_IMG : cloudbank/transfer.   IMG variable value overrides CONTAINER_IMG value. 
+
+```bash
+$> make container/build
+ docker
+===========> Building container image
+ docker buildx build --build-arg=VERSION="$(git describe --always)" --build-arg=COMMIT="$(git rev-parse --short HEAD)" --build-arg DATE="$(date +%FT%TZ)" --platform="linux/amd64" -t cloudbank/transfer:fdfb061 -f "Dockerfile" .
+[+] Building 0.2s (16/17)
+ => [internal] load build definition from Dockerfile
+ => => transferring dockerfile: 91B
+ => [internal] load .dockerignore
+ => => transferring context: 2B
+ => [internal] load metadata for container-registry.oracle.com/java/openjdk:21
+ => [internal] load build context
+ => => writing image sha256:79fe06ea174055e374f0fde3b68c2e34c62743619e3418f1220192815731dc46
+ => => naming to docker.io/cloudbank/transfer:fdfb061
+```
+
+## Releasing Container Image
+### Pre-Requisites
+OCIR Container Repository must be pre-created to push container images
+Required Variables 
+{REG_USER: Please set env var REG_USER with the container repository username }
+{REG_PASS: Please set env var REG_PASS with the container repository password }
+{REGISTRY_REPO: Please set env var REGISTRY_REPO to container repo name}
+{NAMESPACE: Please set env var NAMESPACE to the OCIR container registry namespace}
+
+
+You can build a native binary using *make container/release* target as follows:
+Optional Attributes
+IMG_TAG if not set, value set to GIT_HASH
+REMOTE_IMG : <ocir>/<namespace>/cloudbank/transfer.   OCIR_IMG variable value overrides REMOTE_IMG value. 
+
+
+
+```bash
+make container/release
+ docker
+===========> Building container image
+ docker buildx build --build-arg=VERSION="$(git describe --always)" --build-arg=COMMIT="$(git rev-parse --short HEAD)" --build-arg DATE="$(date +%FT%TZ)" --platform="linux/amd64" -t cloudbank/transfer:fdfb061 -f "Dockerfile" .
+[+] Building 0.5s (16/17)
+ => [internal] load build definition from Dockerfile                                                                                                                 
+ => => transferring dockerfile: 91B                                                                                                                                   => exporting to image                                                                                                                                               
+ => => exporting layers                                                                                                                                             
+ => => writing image sha256:79fe06ea174055e374f0fde3b68c2e34c62743619e3418f1220192815731dc46                                                                        
+ => => naming to docker.io/cloudbank/transfer:fdfb061
+logging into Container Repository
+WARNING! Your password will be stored unencrypted in /home/opc/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
+===========> Tagging container image
+ docker tag cloudbank/transfer:fdfb061  cloudbank/transfer:fdfb061
+ docker tag cloudbank/transfer:fdfb061 cloudbank/transfer:latest
+ docker tag cloudbank/transfer:fdfb061  cloudbank/transfer:latest
+===========> Pushing container image to 
+ docker push  cloudbank/transfer:fdfb061
+The push refers to repository [ cloudbank/transfer]
+222a62019eca: Layer already exists
+...
+48e640bcef4d: Layer already exists
+fdfb061: digest: sha256:923e0d262416644e506a8f47ceb18893407af36bdbf97e69ec9d30090842e889 size: 1790
+The push refers to repository [ cloudbank/transfer]
+222a62019eca: Layer already exists
+...
+48e640bcef4d: Layer already exists
+latest: digest: sha256:923e0d262416644e506a8f47ceb18893407af36bdbf97e69ec9d30090842e889 size: 1790
+===========> Built, Tagged and pushed container image to 
+```
+
+## Run the application in Kubernetes
+
+If you don’t have access to a Kubernetes cluster, you can [install one](https://helidon.io/docs/latest/#/about/kubernetes) on your desktop.
+
+### Verify connectivity to cluster
+
+```bash
+kubectl cluster-info                        # Verify which cluster
+kubectl get pods                            # Verify connectivity to cluster
+```
+
+### Deploy the application to Kubernetes
+
+```bash
+make container/release
+make transfer/release DRY_RUN=false
+```
+
+After you’re done, cleanup.
+
+```bash
+make undeploy 
+make clean 
+```
+
+### UnDeploy the application from Kubernetes
+
+```bash
+make undeploy 
+make clean 
+```
+
 
 ## Exercise the application
 
@@ -61,98 +235,4 @@ curl -s -X GET http://localhost:8080/health
 ```
 
 
-## Building a Native Image
-
-The generation of native binaries requires an installation of GraalVM 22.1.0+.
-
-You can build a native binary using Maven as follows:
-
-```
-mvn -Pnative-image install -DskipTests
-```
-
-The generation of the executable binary may take a few minutes to complete depending on
-your hardware and operating system. When completed, the executable file will be available
-under the `target` directory and be named after the artifact ID you have chosen during the
-project generation phase.
-
-
-
-## Building the Docker Image
-
-```
-docker build -t transfer .
-```
-
-## Running the Docker Image
-
-```
-docker run --rm -p 8080:8080 transfer:latest
-```
-
-Exercise the application as described above.
-                                
-
-## Run the application in Kubernetes
-
-If you don’t have access to a Kubernetes cluster, you can [install one](https://helidon.io/docs/latest/#/about/kubernetes) on your desktop.
-
-### Verify connectivity to cluster
-
-```
-kubectl cluster-info                        # Verify which cluster
-kubectl get pods                            # Verify connectivity to cluster
-```
-
-### Deploy the application to Kubernetes
-
-```
-kubectl create -f app.yaml                  # Deploy application
-kubectl get pods                            # Wait for quickstart pod to be RUNNING
-kubectl get service  transfer         # Get service info
-```
-
-Note the PORTs. You can now exercise the application as you did before but use the second
-port number (the NodePort) instead of 8080.
-
-After you’re done, cleanup.
-
-```
-kubectl delete -f app.yaml
-```
-                                
-
-## Building a Custom Runtime Image
-
-Build the custom runtime image using the jlink image profile:
-
-```
-mvn package -Pjlink-image
-```
-
-This uses the helidon-maven-plugin to perform the custom image generation.
-After the build completes it will report some statistics about the build including the reduction in image size.
-
-The target/transfer-jri directory is a self contained custom image of your application. It contains your application,
-its runtime dependencies and the JDK modules it depends on. You can start your application using the provide start script:
-
-```
-./target/transfer-jri/bin/start
-```
-
-Class Data Sharing (CDS) Archive
-Also included in the custom image is a Class Data Sharing (CDS) archive that improves your application’s startup
-performance and in-memory footprint. You can learn more about Class Data Sharing in the JDK documentation.
-
-The CDS archive increases your image size to get these performance optimizations. It can be of significant size (tens of MB).
-The size of the CDS archive is reported at the end of the build output.
-
-If you’d rather have a smaller image size (with a slightly increased startup time) you can skip the creation of the CDS
-archive by executing your build like this:
-
-```
-mvn package -Pjlink-image -Djlink.image.addClassDataSharingArchive=false
-```
-
-For more information on available configuration options see the helidon-maven-plugin documentation.
                                 

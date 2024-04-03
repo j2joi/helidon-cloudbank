@@ -34,3 +34,13 @@ docs/book
 **/.helidon
 **/target
 *.idea
+
+
+# Environment Details
+
+*.env
+
+# Kustomize Overlays
+overlays
+**/overlays
+**/overlays/**

@@ -1,0 +1,28 @@
+resources:  
+- namespace.yaml
+# - istio-network.yaml  
+# - https://github.com/cert-manager/cert-manager/releases/download/v1.12.0/cert-manager.yaml
+# - https://raw.githubusercontent.com/oracle/oracle-database-operator/main/oracle-database-operator.yaml
+
+# generators:
+#   - config/oci-cred.yaml
+#   - config/oci-privatekey.yaml  
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+secretGenerator:
+- name: admin-password
+  literals:
+    - admin-password=""
+  options:
+    disableNameSuffixHash: true      
+
+configMapGenerator:
+- name: oci-cred
+  literals:   
+    - tenancy=tenancy
+    - user=user
+    - fingerprint=fingerprint
+    - region=region
+  options:
+    disableNameSuffixHash: true
