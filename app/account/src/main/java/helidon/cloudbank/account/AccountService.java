@@ -36,7 +36,7 @@ public class AccountService {
         return repository.findByAccountCustomerId(customerId);
     }
 
-    public int deleteById(long accountId) {
+    public long deleteById(long accountId) {
         return repository.deleteById(accountId);
     }
 }
