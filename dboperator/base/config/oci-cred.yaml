@@ -1,0 +1,9 @@
+# configMapGenerator:
+# - name: oci-cred
+#   literals:   
+#     -tenancy=tenancy
+#     -user=user
+#     -fingerprint=fingerprint
+#     -region=region
+#   options:
+#     disableNameSuffixHash: true

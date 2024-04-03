@@ -1,0 +1,56 @@
+# Copyright (c) 2024, Oracle and/or its affiliates.
+# Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# # Adds namespace to all resources.
+# namespace: oracle-database-operator-system
+
+# Value of this field is prepended to the
+# names of all resources
+
+commonLabels:
+  app: cloudbank
+
+resources:
+- ../../base
+
+components:
+- ../../components/autonomous/bind
+# - ../../components/oci/credentials
+- ../../components/autonomous/patches
+
+#env file with oci-cred if using api
+# OCI_CREDENTIALS secrets/oci-cred-config.env
+# configMapGenerator:
+# - behavior: replace
+#   envs:
+#   - oci-cred-config.env
+#   name: oci-cred
+#   options:
+#     disableNameSuffixHash: true
+
+# secret with admin-password
+# $OCI_PRIVATE_KEY_YAML  secrets/oci-privatekey.yaml
+# $OCI_ADB_WALLET_ENV_FILE  secrets/wallet.env
+secretGenerator:
+- behavior: replace
+  envs:
+  - db-admin.env
+  name: admin-password
+# - behavior: replace
+#   files:
+#   - privatekey=oci-privatekey.yaml
+#   name: oci-privatekey
+# - files:
+#   - db-wallet-secret=wallet.env
+#   name: db-wallet-secret
+#   options:
+#     disableNameSuffixHash: true
+
+# patches:
+# - path: patches/adb-bind-ocid.yaml
+#   target:
+#     kind: AutonomousDatabase
+#     name: cloudbank-adb

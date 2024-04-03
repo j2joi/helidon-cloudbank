@@ -1,0 +1,5 @@
+# For Oracle objects
+# apiVersion: v1
+# kind: Namespace
+# metadata:
+#   name: oracle-database-operator-system
