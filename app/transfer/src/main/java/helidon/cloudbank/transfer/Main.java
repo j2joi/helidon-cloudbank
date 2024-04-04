@@ -3,6 +3,7 @@ package helidon.cloudbank.transfer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import helidon.cloudbank.transfer.rest.TransferResource;
 import io.helidon.microprofile.server.Server;
 ;
 

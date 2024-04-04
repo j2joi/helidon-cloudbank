@@ -1,24 +1,19 @@
-package helidon.cloudbank.transfer;
+package helidon.cloudbank.svc;
 
 import java.math.BigDecimal;
 import java.net.URI;
-import java.time.temporal.ChronoUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.eclipse.microprofile.lra.LRAResponse;
 import org.eclipse.microprofile.lra.annotation.Compensate;
 import org.eclipse.microprofile.lra.annotation.Complete;
-import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
 
-import jakarta.enterprise.context.ApplicationScoped;
+import helidon.cloudbank.config.TransferProvider;
+import helidon.cloudbank.transfer.dto.AccountOperation;
+import helidon.cloudbank.transfer.dto.TransferOperation;
+import helidon.cloudbank.transfer.rest.TransferResource;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.HeaderParam;
-import jakarta.ws.rs.PUT;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -26,9 +21,7 @@ import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-@Path("/transfer")
-@ApplicationScoped
-public class TransferResource {
+public class TransferService {
 
     private static final Logger logger = Logger.getLogger(TransferResource.class.getName());
 
@@ -39,24 +32,11 @@ public class TransferResource {
     private WebTarget depositTarget;
 
     @Inject
-    public TransferResource(TransferProvider transferProvider) {
+    public TransferService(TransferProvider transferProvider) {
         this.transferProvider = transferProvider;
     }
 
-    // for testing urls
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getDefaultMessage() {
-        return Response.ok(transferProvider.getDepositUrl() + "" + transferProvider.getWithdrawUrl()).build();
-    }
-
-    @PUT
-    @Path("/start")
-    @LRA(value = LRA.Type.REQUIRES_NEW, timeLimit = 50, timeUnit = ChronoUnit.SECONDS, end = true)
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperation operation)
-            throws InterruptedException {
+    public Response startTransfer(URI lraId, TransferOperation operation) {
 
         logger.log(Level.INFO, "Started new LRA/transfer Id: {0}", lraId);
 
@@ -65,10 +45,13 @@ public class TransferResource {
         deposit(operation.to(), operation.amount());
 
         logger.info(String.format("Transfer of %s from %s to %s succeeded", operation.amount(), operation.from(), operation.to()));
-        return Response.ok().build();
+
+        return Response.accepted().build();
+
     }
 
-    private void withdraw(long fromAccount, BigDecimal amount) {
+    @SuppressWarnings("resource")
+    private Response withdraw(long fromAccount, BigDecimal amount) {
 
         logger.info(String.format("Withdrawing %s from %s", amount, fromAccount));
 
@@ -85,20 +68,17 @@ public class TransferResource {
                     .tag("Withdrawal failed.")
                     .build());
         }
-        // } catch (Exception e) {
-        //     // TODO Auto-generated catch block
-        //     e.printStackTrace();
-        // }
         logger.info(String.format("Withdraw Request Completed : Account %s from %s", amount, fromAccount));
+        return withdrawRes;
 
     }
 
-    private void deposit(long toAccount, BigDecimal amount) {
+    @SuppressWarnings("resource")
+    private Response deposit(long toAccount, BigDecimal amount) {
 
         logger.info(String.format("Depositing %s from %s", amount, toAccount));
 
         depositTarget = ClientBuilder.newClient().target(transferProvider.getDepositUrl());
-        // try {
         Response depositRes = depositTarget
                 .request()
                 .post(Entity.entity(new AccountOperation(toAccount, amount), MediaType.APPLICATION_JSON_TYPE));
@@ -107,11 +87,7 @@ public class TransferResource {
                     .tag("Deposit failed.")
                     .build());
         }
-        // } catch (Exception e) {
-        //     // TODO Auto-generated catch block
-        //     e.printStackTrace();
-        // }
-
+        return depositRes;
     }
 
     @Compensate
@@ -121,16 +97,8 @@ public class TransferResource {
     }
 
     @Complete
-    public Response complete(URI lraid) {
-        logger.log(Level.INFO, "LRA id: {0} complete", lraid);
+    public Response complete(URI lraId) {
+        logger.log(Level.INFO, "LRA id: {0} complete", lraId);
         return LRAResponse.completed();
-    }
-
-    public record TransferOperation(BigDecimal amount, long from, long to) {
-
-    }
-
-    public record AccountOperation(long account, BigDecimal amount) {
-
     }
 }
