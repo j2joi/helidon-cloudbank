@@ -17,6 +17,8 @@ spec:
         k8sSecret:
           name: db-wallet-secret
     dataStorageSizeInTBs: 1
+    # networkAccess:
+    #   accessType: PUBLIC
   # ociConfig:
   #   configMapName: oci-cred
   #   secretName: oci-privatekey

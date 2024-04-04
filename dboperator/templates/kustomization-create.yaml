@@ -10,8 +10,13 @@ kind: Kustomization
 # Value of this field is prepended to the
 # names of all resources
 
-commonLabels:
-  app: cloudbank
+# nameSuffix: joi
+
+
+labels:
+- includeSelectors: true
+  pairs:
+    app: cloudbank
 
 resources:
 - ../../base
@@ -21,36 +26,9 @@ components:
 # - ../../components/oci/credentials
 - ../../components/autonomous/patches
 
-#env file with oci-cred if using api
-# OCI_CREDENTIALS secrets/oci-cred-config.env
-# configMapGenerator:
-# - behavior: replace
-#   envs:
-#   - oci-cred-config.env
-#   name: oci-cred
-#   options:
-#     disableNameSuffixHash: true
-
-# secret with admin-password
-# $OCI_PRIVATE_KEY_YAML  secrets/oci-privatekey.yaml
-# $OCI_ADB_WALLET_ENV_FILE  secrets/wallet.env
+#Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
 secretGenerator:
 - behavior: replace
   envs:
   - db-admin.env
   name: admin-password
-# - behavior: replace
-#   files:
-#   - privatekey=oci-privatekey.yaml
-#   name: oci-privatekey
-# - files:
-#   - db-wallet-secret=wallet.env
-#   name: db-wallet-secret
-#   options:
-#     disableNameSuffixHash: true
-
-# patches:
-# - path: patches/adb-bind-ocid.yaml
-#   target:
-#     kind: AutonomousDatabase
-#     name: cloudbank-adb
