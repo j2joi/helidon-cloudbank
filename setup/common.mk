@@ -18,6 +18,7 @@ KUSTOMIZE_FILE=kustomization.yaml
 KUSTOMIZE_DB_VOLUME_MOUNT_PATCH_FILE=mount_patch.yaml
 ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
 K8S_DB_WALLET_SECRET=instance-wallet
+DRY_RUN=false  # True,  will not create resources in the Kubernetes cluster
 
 # ==============================================================================
 # define the default goal
