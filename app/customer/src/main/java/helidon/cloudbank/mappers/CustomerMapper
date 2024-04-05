@@ -1,0 +1,30 @@
+// Copyright (c) 2024, Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+package helidon.cloudbank.mappers;
+
+import helidon.cloudbank.model.Customer;
+import helidon.cloudbank.dto.CustomerDto;
+import helidon.cloudbank.dto.CustomerSecureDto;
+
+@Mapper(componentModel = MappingConstants.ComponentModel.CDI)
+public interface CustomerMapper {
+
+    CustomerMapper MAPPER = Mappers.getMapper( CustomerMapper.class );
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "customerName", source = "name")
+    @Mapping(target = "lastname", source = "surname")
+    @Mapping(target = "email", source = "email")
+    CustomerDto customerToCustomerDto(Customer customer);
+
+    @Mapping(target = "password", source = "password")
+    CustomerSecureDto customerToCustomerSecureDto(Customer customer);
+
+    List<CustomerDto> customersToCustomerDtos(List<Customer> customers);    
+
+    @InheritInverseConfiguration
+    Customer fromCustomerDto(Customer customerDto);
+    // default CustomerDto customerToCustomerDto(Customer customer) {
+    //     //hand-written mapping logic
+    // }
+}
