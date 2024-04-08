@@ -39,7 +39,7 @@ public class TransferService {
         withdraw(operation.fromAccountId(), operation.amount());
         deposit(operation.toAccountId(), operation.amount());
 
-        LOG.log(INFO, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
+        LOG.log(DEBUG, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
     }
 
     @SuppressWarnings("resource")
@@ -59,7 +59,7 @@ public class TransferService {
                     .build());
         }
 
-        LOG.log(INFO, "Withdraw Request Completed : Account {0} from {1}", amount, fromAccount);
+        LOG.log(DEBUG, "Withdraw Request Completed : Account {0} from {1}", amount, fromAccount);
 
     }
 
@@ -76,7 +76,7 @@ public class TransferService {
                     .tag("Deposit failed.")
                     .build());
         }
-        LOG.log(INFO, "Deposit Request Completed : Account {0} from {1}", amount, toAccount);
+        LOG.log(DEBUG, "Deposit Request Completed : Account {0} from {1}", amount, toAccount);
     }
     
 }
