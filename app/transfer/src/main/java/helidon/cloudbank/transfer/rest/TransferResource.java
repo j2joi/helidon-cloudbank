@@ -12,9 +12,10 @@ import jakarta.ws.rs.core.Response;
 
 import java.net.URI;
 import java.time.temporal.ChronoUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
+import org.eclipse.microprofile.lra.LRAResponse;
+import org.eclipse.microprofile.lra.annotation.Compensate;
+import org.eclipse.microprofile.lra.annotation.Complete;
 import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -22,14 +23,17 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
-import helidon.cloudbank.svc.TransferService;
-import helidon.cloudbank.transfer.dto.TransferOperation;
+import helidon.cloudbank.transfer.dto.TransferOperationDto;
+import helidon.cloudbank.transfer.svc.TransferService;
+
+import static java.lang.System.Logger.Level.INFO;
+
 
 @Path("/transfer")
 @ApplicationScoped
 public class TransferResource {
 
-    private static final Logger logger = Logger.getLogger(TransferResource.class.getName());
+    private static final System.Logger LOG = System.getLogger(TransferResource.class.getName());
 
     private final TransferService transferSvc;
 
@@ -49,19 +53,31 @@ public class TransferResource {
             description = "",
             content = @Content(
                     mediaType = MediaType.APPLICATION_JSON,
-                    schema = @Schema(implementation = TransferOperation.class)
+                    schema = @Schema(implementation = TransferOperationDto.class)
             )
     )
     @APIResponse(description = "Response from initiating a transfer")
-    public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperation operation)
+    public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperationDto operation)
             throws InterruptedException {
 
-        logger.log(Level.INFO, "Starting new LRA/transfer Id: {0}", lraId);
+        LOG.log(INFO, "Starting new LRA/transfer Id: {0}", lraId);
 
         // perform the transfer
-        Response transferRes = transferSvc.startTransfer(lraId, operation);
+        transferSvc.startTransfer(lraId, operation);
 
-        // logger.info(String.format("Transfer of %s from %s to %s succeeded", operation.amount(), operation.from(), operation.to()));
-        return transferRes;
+        LOG.log(INFO, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
+        return Response.noContent().build();
     }
+
+    @Compensate
+    public Response compensate(URI lraId) {
+        LOG.log(INFO, "LRA id: {0} compensated", lraId);
+        return LRAResponse.compensated();
+    }
+
+    @Complete
+    public Response complete(URI lraId) {
+        LOG.log(INFO, "LRA id: {0} completed", lraId);
+        return LRAResponse.completed();
+    }    
 }

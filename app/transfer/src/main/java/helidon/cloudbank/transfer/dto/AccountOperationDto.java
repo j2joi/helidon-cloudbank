@@ -2,6 +2,6 @@ package helidon.cloudbank.transfer.dto;
 
 import java.math.BigDecimal;
 
-public record AccountOperation(long account, BigDecimal amount) {
+public record AccountOperationDto(long accountId, BigDecimal amount) {
 
 }

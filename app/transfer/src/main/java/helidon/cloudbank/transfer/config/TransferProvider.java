@@ -1,9 +1,9 @@
-package helidon.cloudbank.config;
-
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+package helidon.cloudbank.transfer.config;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @ApplicationScoped
 public class TransferProvider {
