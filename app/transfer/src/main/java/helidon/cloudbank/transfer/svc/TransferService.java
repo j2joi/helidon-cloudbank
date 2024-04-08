@@ -8,14 +8,14 @@ import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import static java.lang.System.Logger.Level.DEBUG;
+import static java.lang.System.Logger.Level.INFO;
 import java.math.BigDecimal;
 import java.net.URI;
 
 import helidon.cloudbank.transfer.config.TransferProvider;
 import helidon.cloudbank.transfer.dto.AccountOperationDto;
 import helidon.cloudbank.transfer.dto.TransferOperationDto;
-
-import static java.lang.System.Logger.Level.INFO;
 
 public class TransferService {
 
@@ -45,7 +45,7 @@ public class TransferService {
     @SuppressWarnings("resource")
     private void withdraw(long fromAccount, BigDecimal amount) {
 
-        LOG.log(INFO, "Withdrawing {0} from {1}", amount, fromAccount);
+        LOG.log(DEBUG, "Withdrawing {0} from {1}", amount, fromAccount);
 
         Response withdrawRes;
 
@@ -66,8 +66,7 @@ public class TransferService {
     @SuppressWarnings("resource")
     private void deposit(long toAccount, BigDecimal amount) {
 
-        LOG.log(INFO, "Depositing {0} from {1}", amount, toAccount);
-
+        LOG.log(DEBUG, "Depositing {0} from {1}", amount, toAccount);
 
         Response depositRes = depositTarget
                 .request()

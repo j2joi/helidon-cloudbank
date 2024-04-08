@@ -10,6 +10,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import static java.lang.System.Logger.Level.INFO;
 import java.net.URI;
 import java.time.temporal.ChronoUnit;
 
@@ -25,8 +26,6 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 import helidon.cloudbank.transfer.dto.TransferOperationDto;
 import helidon.cloudbank.transfer.svc.TransferService;
-
-import static java.lang.System.Logger.Level.INFO;
 
 
 @Path("/transfer")
