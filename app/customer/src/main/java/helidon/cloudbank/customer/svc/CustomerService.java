@@ -1,12 +1,11 @@
 // Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
-package helidon.cloudbank.svc;
+package helidon.cloudbank.customer.svc;
 
 import java.util.List;
 import java.util.Optional;
 
-import helidon.cloudbank.dto.CustomerDto;
-import helidon.cloudbank.dto.CustomerRepository;
+import helidon.cloudbank.customer.dto.CustomerDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -26,14 +25,12 @@ public class CustomerService {
     }
 
     public Optional<CustomerDto> getCustomerById(String id) {
-        CustomerDto dto = new CustomerDto();
-        dto.setId(Long.valueOf(id));
+        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
         return repository.getCustomerById(dto);
     }
 
     public Optional<CustomerDto> getCustomerByEmail(String email) {
-        CustomerDto dto = new CustomerDto();
-        dto.setEmail(email);
+        CustomerDto dto = new CustomerDto(-1,"",email);
         return repository.getCustomerByEmail(dto);
     }
 
@@ -49,8 +46,7 @@ public class CustomerService {
 
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(String id) {
-        CustomerDto dto = new CustomerDto();
-        dto.setId(Long.valueOf(id));
+        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
         repository.deleteCustomer(dto);
     }
 

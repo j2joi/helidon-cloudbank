@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+import helidon.cloudbank.customer.dto.CustomerDto;
 import io.helidon.microprofile.testing.junit5.HelidonTest;
 import jakarta.inject.Inject;
 import jakarta.json.JsonArray;
@@ -41,12 +42,12 @@ class MainTest {
     void testGetCustomerByExistingId() {
         assertThat(getCustomerCount(), is(7));
 
-        Customer c = target
+        CustomerDto c = target
                 .path("customer/1")
                 .request()
-                .get(Customer.class);
+                .get(CustomerDto.class);
 
-        assertThat(c.getName(), is("Iron Man"));
+        assertThat(c.customerName(), is("Iron Man"));
     }
 
     @Test
@@ -55,7 +56,7 @@ class MainTest {
         NotFoundException nfe = assertThrows(NotFoundException.class, () -> target
                 .path("customer/12")
                 .request()
-                .get(Customer.class));
+                .get(CustomerDto.class));
 
         assertThat(nfe.getMessage(), is("HTTP 404 Not Found"));
     }
@@ -63,21 +64,18 @@ class MainTest {
     @Test
     @Order(4)
     void testGetCustomerByExistingEmail() {
-        Customer c = target
+        CustomerDto c = target
                 .path("customer/email/hulk@cloudbank.helidon")
                 .request()
-                .get(Customer.class);
-        assertThat(c.getId(), is(2));
+                .get(CustomerDto.class);
+        assertThat(c.id(), is(2L));
     }
 
     @Test
     @Order(5)
     void addCustomer() {
-        Customer wanda = new Customer();
-        wanda.setId(8);
-        wanda.setName("Wanda");
-        wanda.setEmail("wanda@cloudbank.helidon");
-
+        CustomerDto wanda = new CustomerDto(8,"Wanda","wanda@cloudbank.helidon");
+        
         Response response = target
                 .path("customer")
                 .request()
@@ -111,11 +109,8 @@ class MainTest {
     @Test
     @Order(8)
     void updateExistingCustomer() {
-        Customer ironman = new Customer();
-        ironman.setId(1);
-        ironman.setName("warmachine");
-        ironman.setEmail("warmachine@cloudbank.helidon");
-
+        CustomerDto ironman = new CustomerDto(1,"warmachine","warmachine@cloudbank.helidon");
+        
         Response response = target
                 .path("customer")
                 .request()
@@ -127,10 +122,7 @@ class MainTest {
     @Test
     @Order(8)
     void updateNonExistingCustomer() {
-        Customer thanos = new Customer();
-        thanos.setId(1000);
-        thanos.setName("thanos");
-        thanos.setEmail("thanos@cloudbank.helidon");
+        CustomerDto thanos = new CustomerDto(1000,"thanos","thanos@cloudbank.helidon");
 
         Response response = target
                 .path("customer")

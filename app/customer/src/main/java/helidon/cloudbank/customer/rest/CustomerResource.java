@@ -1,13 +1,13 @@
 // Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
-package helidon.cloudbank.rest;
+package helidon.cloudbank.customer.rest;
 
 import java.util.Optional;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
-import helidon.cloudbank.dto.CustomerDto;
-import helidon.cloudbank.svc.CustomerService;
+import helidon.cloudbank.customer.dto.CustomerDto;
+import helidon.cloudbank.customer.svc.CustomerService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
