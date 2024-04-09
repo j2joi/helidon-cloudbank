@@ -1,9 +1,9 @@
-package helidon.cloudbank.transfer;
-
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+package helidon.cloudbank.transfer.config;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @ApplicationScoped
 public class TransferProvider {
@@ -16,19 +16,19 @@ public class TransferProvider {
     @ConfigProperty(name="app.withdrawUrl")
     private volatile String withdrawUrl;
 
-    String getDepositUrl(){
+    public String getDepositUrl(){
         return depositUrl;
     }
 
-    void setDepositUrl(String depositUrl){
+    public void setDepositUrl(String depositUrl){
         this.depositUrl = depositUrl;
     }
 
-    String getWithdrawUrl(){
+    public String getWithdrawUrl(){
         return withdrawUrl;
     }
 
-    void setWithdrawUrl(String withdrawUrl){
+    public void setWithdrawUrl(String withdrawUrl){
         this.withdrawUrl = withdrawUrl;
     }
     
