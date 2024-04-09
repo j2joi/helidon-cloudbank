@@ -10,7 +10,7 @@ spec:
     cpuCoreCount: 1
     adminPassword:
       k8sSecret:
-        name: admin-password
+        name: cloudbankdb-admin-password
     wallet:
       name: instance-wallet
       password:

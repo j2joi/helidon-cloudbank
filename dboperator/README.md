@@ -11,11 +11,12 @@ More information about Database Operator, See [DBOperator Project](https://githu
 
 ## Pre-Requesites
 
-- Kubectl Tool to manage resources in Kubernetes 
-- Kustomize Tool to modify Kubernetes resources configurations
-- YQ Tool to update files in YAML format
+- kubectl Tool to manage resources in Kubernetes 
+- kustomize Tool to modify Kubernetes resources configurations
+- yq Tool to update files in YAML format
 
 - CertManager configured in your Kubernetes cluster
+For more information, see [CertManager Project](https://github.com/cert-manager/cert-manager/)
 ```bash
 $> cd dboperator
 $> make setup-prereqs
@@ -29,7 +30,7 @@ $> cd dboperator
 $> make dboperator
 ```
 
-Confirm all *oracle-database-operator-controller-manager* and *cert-manager* pods are in Running state before proceeding.
+Confirm all *oracle-database-operator-controller-manager* and *cert-manager* pods are in *Running* state before proceeding.
 ```bash
  k get pods -A
 NAMESPACE                         NAME                                                           READY   STATUS    RESTARTS      AGE
@@ -46,11 +47,11 @@ oracle-database-operator-system   oracle-database-operator-controller-manager-75
 
 Oracle Database Operator allows you to to bind to an existing Oracle Database or create a new one in your Oracle Cloud Account. 
 
-### Bind existing Oracle Autonomous Database.
+### Bind existing Oracle Autonomous Database with OCI API
 
-All build actions are managed inside a Module Makefile.  Makefile eventualy calls kustomize to create an overlay directory (OVERLAY_PATH) where kustomize.yaml will describe the replacement on kubernetes definitions at base directory. 
+All build actions are defined in the Modules' Makefile.  Makefile eventualy calls kustomize to create an overlay directory (OVERLAY_PATH) where kustomize.yaml will describe the replacement on kubernetes definitions in the base directory. 
 Variables that affect deployment in runtime are defined in setup/common.mk Makefile. 
-
+This option uses OCI API as a secret to authenticate to your Tenancy. 
 
 Required Variables:  
   - OCI_ADB_OCID:  Autonomous Database OCID . i.e OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
@@ -78,6 +79,34 @@ secret/db-wallet-secret created
 secret/oci-privatekey created
 autonomousdatabase.database.oracle.com/cloudbank-adb created
 
+```
+
+### Bind existing Oracle Autonomous Database (OCI Instance Principal)
+Instance Principal is a feature in the Oracle Cloud Infrastructure Identity and Access Management (IAM) service that based on OCI Policies defined, specific resources can perform actions on OCI Services without requiring and API key defined. More information on how to call services from OKE worker nodes, see [OCI IAM](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm) 
+
+Required Variables:  
+  - OCI_ADB_OCID:  Autonomous Database OCID . i.e OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
+
+Optional: 
+  - OVERLAY_PATH:  Detauls to overlay/k8s  
+  - DRY_RUN:  If set to true, no resources will be created in the Kubernetes cluster. 
+  
+```bash
+$> cd dboperator
+$> export OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
+$> make adb/bind/principal deploy 
+===========> Patching /spec/details/autonomousDatabaseOCID ocid1.autonomousdatabase.oc1.iad.anuwcljrdoggtjaaoldhkchoq5cubwbqvf5toiesignqctedu2shauh2z2zq
+===========> Success patching dbName
+===========> Binding to an existing Oracle Autonomous Database via DBOperator
+===========> Authenticating to OCI via API Key
+Autonomous Database (ADB) credentials
+Enter Admin's password: <Type in your Autonomous Admin Password>
+Autonomous Database (ADB) Wallet
+Enter Wallet password: <Type in your Autonomous Admin Wallet Password>
+===========> Setting Oracle Autonomous Database Wallet
+secret/admin-password created
+secret/db-wallet-secret created
+autonomousdatabase.database.oracle.com/cloudbank-adb created
 ```
 
 ### Create a new Oracle Autonomous Database.

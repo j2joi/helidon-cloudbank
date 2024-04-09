@@ -18,6 +18,7 @@ KUSTOMIZE_FILE=kustomization.yaml
 KUSTOMIZE_DB_VOLUME_MOUNT_PATCH_FILE=mount_patch.yaml
 ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
 K8S_DB_WALLET_SECRET=instance-wallet
+DRY_RUN=false  # True,  will not create resources in the Kubernetes cluster
 
 # ==============================================================================
 # define the default goal
@@ -71,6 +72,14 @@ endif
 deps:
 	@which ${CONTAINER_RT} 
 
+# manifests: build overlays/oke
+.PHONY: manifests
+manifests: kustomize #controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
+	@echo "===========> Generating manifests.. future use option"
+	cd base 
+	$(KUSTOMIZE) build overlays/oke
+
+
 ## repo/login: Auto login to a Container Repository.
 repo/login: .check-env-vars
 	@echo "logging into Container Repository" 
@@ -105,7 +114,7 @@ kustomize: $(KUSTOMIZE)
 $(KUSTOMIZE): $(LOCALBIN)
 	@echo "Value of $(KUSTOMIZE)"
 	@if test -x $(LOCALBIN)/kustomize && ! $(LOCALBIN)/kustomize version | grep -q $(KUSTOMIZE_VERSION); then \
-		echo "$(LOCALBIN)/kustomize version is not expected $(KUSTOMIZE_VERSION). Removing it before installing."; \
+		echo "$(LOCALBIN)/kustomize version differs from $(KUSTOMIZE_VERSION). Removing it before installing."; \
 		rm -rf $(LOCALBIN)/kustomize; \
 	fi
 	test -s $(LOCALBIN)/kustomize || { curl -Ss $(KUSTOMIZE_INSTALL_SCRIPT) | bash -s -- $(subst v,,$(KUSTOMIZE_VERSION)) $(LOCALBIN); }
@@ -140,4 +149,20 @@ endif
 
 .PHONY: clean
 clean: 
-	rm $(OVERLAY_PATH)/*.* && rmdir $(OVERLAY_PATH)
+	@rm $(OVERLAY_PATH)/*.* 2> /dev/null || rmdir $(OVERLAY_PATH)
+	@echo "===========>  $(OVERLAY_PATH) contents deleted."
+
+deploy: kustomize kubectl
+ifeq ($(DRY_RUN), false)
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl apply -f -
+else
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) 
+endif
+
+.PHONY: undeploy
+undeploy: ## Undeploy DB from the K8s cluster specified in ~/.kube/config. Call with ignore-not-found=true to ignore resource not found errors during deletion.
+ifeq ($(DRY_RUN), false)
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl delete --ignore-not-found=$(ignore-not-found) -f -
+else
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
+endif

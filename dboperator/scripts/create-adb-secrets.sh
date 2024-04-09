@@ -61,7 +61,7 @@ init_adb_secrets() {
 
   # Set ADB secret name
   if [ -z $ADB_ADMIN_SECRET ]; then
-    ADB_ADMIN_SECRET="admin-password"
+    ADB_ADMIN_SECRET="cloudbankdb-admin-password"
   fi
 
   # Set ADB WALLET ENV file 

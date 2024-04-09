@@ -44,8 +44,8 @@ OCI_PRIV_KEY_PATH_YAML=oci-privatekey.yaml
 OCI_PRIV_KEY_SECRET_NAME=oci-privatekey
 ADB_WALLET_PASS_ENV_FILE=wallet.env
 ADB_ADMIN_CREDENTIAL_PATH=db-admin.env
-ADB_ADMIN_SECRET=admin-password
-ADB_WALLET_SECRET_NAME=db-wallet-secret
+ADB_ADMIN_SECRET=cloudbankdb-admin-password
+ADB_WALLET_SECRET_NAME=cloudbankdb-wallet-secret
 
 KOPTIONS=--load-restrictor LoadRestrictionsNone
 
@@ -117,6 +117,11 @@ adb/create: kustomize  ## Deployed to the K8s cluster specified in ~/.kube/confi
 ##               : Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX 
 adb/create/api: .deps-create adb/create oci/api adb/secrets adb/wallet
 
+## adb/create/principal: Creates an Autonomous Database via DB Operator
+##               : Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX 
+adb/create/principal: .deps-create adb/create adb/secrets adb/wallet
+
+
 #  #################### ADB BIND ################################
 
 $(OVERLAY_PATH)/$(PATCH_ADB_OCID_FILE):
@@ -177,12 +182,14 @@ adb/wallet:   # adb/secrets
 	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add secret $(ADB_WALLET_SECRET_NAME) --from-file=$(ADB_WALLET_SECRET_NAME)=$(ADB_WALLET_PASS_ENV_FILE) --disableNameSuffixHash
 	
 
+.PHONY: .oci-no-api 
+.oci-no-api:
+	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit remove configmap $(OCI_CREDS_CONFIGMAP) 2> /dev/null || echo "configmap not exist.. continuing"
 
 ## oci/api: Sets OCI API Private Key as ConfigMap
 .PHONY: oci/api
-oci/api: $(OVERLAY_PATH)/$(OCI_CREDENTIALS)
+oci/api: $(OVERLAY_PATH)/$(OCI_CREDENTIALS) .oci-no-api
 	@echo "===========> Authenticating to OCI via API Key"
-	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit remove configmap $(OCI_CREDS_CONFIGMAP) 2> /dev/null || echo "configmap not exist.. continuing"
 	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add configmap $(OCI_CREDS_CONFIGMAP) --behavior=replace --from-env-file=$(OCI_CREDENTIALS) --disableNameSuffixHash
 	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add component ../../components/oci/credentials
 	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add secret $(OCI_PRIV_KEY_SECRET_NAME) --from-file=privatekey=$(OCI_PRIV_KEY_PATH_YAML) --disableNameSuffixHash
@@ -192,6 +199,9 @@ oci/api: $(OVERLAY_PATH)/$(OCI_CREDENTIALS)
 ##             : -> Optional Vars - DBNAME=(new name for database) 	
 adb/bind/api: adb/bind oci/api adb/secrets adb/wallet 
 
+## adb/bind/principal: make DRY_RUN=false OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX 
+##             : -> Optional Vars - DBNAME=(new name for database) 	
+adb/bind/principal: adb/bind adb/secrets adb/wallet .oci-no-api
 
 ## deploy: Kustomize build and apply 
 # Note: deploy target defined in common.mk 

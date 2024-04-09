@@ -31,4 +31,4 @@ secretGenerator:
 - behavior: replace
   envs:
   - db-admin.env
-  name: admin-password
+  name: cloudbankdb-admin-password

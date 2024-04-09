@@ -9,9 +9,9 @@ kind: Kustomization
 
 #Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
 secretGenerator:
-- name: admin-password
+- name: cloudbankdb-admin-password
   literals:
-    - admin-password=""
+    - cloudbankdb-admin-password=""
   options:
     disableNameSuffixHash: true  
 
