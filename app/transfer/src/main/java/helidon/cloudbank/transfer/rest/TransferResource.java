@@ -10,6 +10,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import static java.lang.System.Logger.Level.DEBUG;
 import static java.lang.System.Logger.Level.INFO;
 import java.net.URI;
 import java.time.temporal.ChronoUnit;
@@ -64,7 +65,7 @@ public class TransferResource {
         // perform the transfer
         transferSvc.startTransfer(lraId, operation);
 
-        LOG.log(INFO, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
+        LOG.log(DEBUG, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
         return Response.noContent().build();
     }
 
