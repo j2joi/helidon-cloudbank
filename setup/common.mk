@@ -18,7 +18,8 @@ KUSTOMIZE_FILE=kustomization.yaml
 KUSTOMIZE_DB_VOLUME_MOUNT_PATCH_FILE=mount_patch.yaml
 ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
 K8S_DB_WALLET_SECRET=instance-wallet
-DRY_RUN=false  # True,  will not create resources in the Kubernetes cluster
+# DRY_RUN = True,  will not create resources in the Kubernetes cluster
+DRY_RUN=false
 
 # ==============================================================================
 # define the default goal
@@ -154,6 +155,7 @@ clean:
 
 deploy: kustomize kubectl
 ifeq ($(DRY_RUN), false)
+	@echo "===========>  $(OVERLAY_PATH) resources will be created in K8s cluster specified in ~/.kube/config"
 	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl apply -f -
 else
 	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) 
