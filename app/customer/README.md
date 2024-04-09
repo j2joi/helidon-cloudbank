@@ -310,3 +310,28 @@ curl -s -X GET http://localhost:8080/health
 {"outcome":"UP",...
 
 ```
+
+## Unit Tests
+
+Pre-Requisites
+Update [microprofile-config.properties](src/main/resources/META-INF/microprofile-config.properties) with database connection details. 
+
+```bash
+# Microprofile server properties
+server.port=8080
+server.host=0.0.0.0
+
+# Change the following to true to enable the optional MicroProfile Metrics REST.request metrics
+metrics.rest-request.enabled=true
+
+javax.sql.DataSource.cloudbank.dataSourceClassName=oracle.jdbc.pool.OracleDataSource
+javax.sql.DataSource.cloudbank.dataSource.url=<jdbc:oracle:thin:@<db_host>:<port>:/> 
+javax.sql.DataSource.cloudbank.dataSource.user=<db user>
+javax.sql.DataSource.cloudbank.dataSource.password=<db pass>
+
+io.helidon.webclient.level=ALL
+```
+
+```bash 
+$> mvn test
+```

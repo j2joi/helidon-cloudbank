@@ -1,10 +1,11 @@
 // Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
-package helidon.cloudbank.customer;
+package helidon.cloudbank.customer.svc;
 
 import java.util.List;
 import java.util.Optional;
 
+import helidon.cloudbank.customer.dto.CustomerDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -19,30 +20,35 @@ public class CustomerService {
         this.repository = repository;
     }
 
-    public List<Customer> getAllCustomers() {
+    public List<CustomerDto> getAllCustomers() {
         return repository.getAllCustomers();
     }
 
-    public Optional<Customer> getCustomerById(String id) {
-        return repository.getCustomerById(id);
+    public Optional<CustomerDto> getCustomerById(String id) {
+        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
+        return repository.getCustomerById(dto);
     }
 
-    public Optional<Customer> getCustomerByEmail(String email) {
-        return repository.getCustomerByEmail(email);
+    public Optional<CustomerDto> getCustomerByEmail(String email) {
+        CustomerDto dto = new CustomerDto(-1,"",email);
+        return repository.getCustomerByEmail(dto);
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
-    public Customer createCustomer(Customer c) {
+    public CustomerDto createCustomer(CustomerDto c) {
         return repository.createCustomer(c);
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
-    public Customer updateCustomer(Customer c) {
+    public CustomerDto updateCustomer(CustomerDto c) {
         return repository.updateCustomer(c);
     }    
 
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteCustomer(String id) {
-        repository.deleteCustomer(id);
+        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
+        repository.deleteCustomer(dto);
     }
+
+
 }

@@ -6,7 +6,7 @@
 
     <persistence-unit name="customer" transaction-type="JTA">
         <jta-data-source>cloudbank</jta-data-source>
-        <class>helidon.cloudbank.customer.Customer</class>
+        <class>helidon.cloudbank.customer.model.Customer</class>
         <properties>
             <property name="eclipselink.deploy-on-startup" value="true"/>
             <property name="eclipselink.jdbc.native-sql" value="true"/>

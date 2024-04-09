@@ -1,11 +1,13 @@
 // Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
-package helidon.cloudbank.customer;
+package helidon.cloudbank.customer.rest;
 
 import java.util.Optional;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
+import helidon.cloudbank.customer.dto.CustomerDto;
+import helidon.cloudbank.customer.svc.CustomerService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -19,6 +21,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+
 
 @Path("/customer")
 @RequestScoped
@@ -44,7 +48,7 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomerById(@PathParam("id") String id) {
-        Optional<Customer> c = service.getCustomerById(id);
+        Optional<CustomerDto> c = service.getCustomerById(id);
 
         if (c.isPresent()) {
             return Response.ok(c.get()).build();
@@ -58,7 +62,7 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomerByEmail(@PathParam("email") String email) {
-        Optional<Customer> c = service.getCustomerByEmail(email);
+        Optional<CustomerDto> c = service.getCustomerByEmail(email);
         if (c.isPresent()) {
             return Response.ok(c.get()).build();
         } else {
@@ -84,7 +88,7 @@ public class CustomerResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
-    public Response createCustomer(Customer c) {
+    public Response createCustomer(CustomerDto c) {
         return Response.ok(service.createCustomer(c)).entity("Customer successfully created").build();
     }
 
@@ -92,7 +96,7 @@ public class CustomerResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     @Transactional(Transactional.TxType.REQUIRED)
-    public Response updateCustomer(Customer c) {
+    public Response updateCustomer(CustomerDto c) {
         try {
             return Response.ok(service.updateCustomer(c)).entity("Customer successfully updated").build();
         } catch (Exception e) {
