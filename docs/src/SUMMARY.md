@@ -5,7 +5,7 @@
   - [Hub](./infra/hub.md)
   - [Dev](./infra/dev.md)
 - [Application Development Guide]()
-- [Deployment Guide]()
+- [Deployment Guide](./dep/deployment.md)
 - [Observability Guide]()
 - [Developer Guide](./dg/devguide.md)
   - [Contribution guide](./dg/contribution.md)
