@@ -1,4 +1,0 @@
-# secretGenerator:
-# - name: oci-privatekey
-#   files:
-#     - secrets/api.pem

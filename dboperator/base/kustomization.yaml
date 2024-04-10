@@ -1,21 +1,19 @@
 resources:  
 - namespace.yaml
+# - secret-admin.yaml
 # - istio-network.yaml  
-# - https://github.com/cert-manager/cert-manager/releases/download/v1.12.0/cert-manager.yaml
-# - https://raw.githubusercontent.com/oracle/oracle-database-operator/main/oracle-database-operator.yaml
 
-# generators:
-#   - config/oci-cred.yaml
-#   - config/oci-privatekey.yaml  
+
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+#Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
 secretGenerator:
-- name: admin-password
+- name: cloudbankdb-admin-password
   literals:
-    - admin-password=""
+    - cloudbankdb-admin-password=""
   options:
-    disableNameSuffixHash: true      
+    disableNameSuffixHash: true  
 
 configMapGenerator:
 - name: oci-cred
@@ -25,4 +23,8 @@ configMapGenerator:
     - fingerprint=fingerprint
     - region=region
   options:
-    disableNameSuffixHash: true
+    disableNameSuffixHash: true  
+    
+configurations:
+- kustomizeconfig/autonomous.yaml  
+- kustomizeconfig/skip-secrets-suffix.yaml

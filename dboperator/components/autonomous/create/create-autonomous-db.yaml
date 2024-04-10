@@ -10,13 +10,15 @@ spec:
     cpuCoreCount: 1
     adminPassword:
       k8sSecret:
-        name: admin-password
+        name: cloudbankdb-admin-password
     wallet:
       name: instance-wallet
       password:
         k8sSecret:
           name: db-wallet-secret
     dataStorageSizeInTBs: 1
+    # networkAccess:
+    #   accessType: PUBLIC
   # ociConfig:
   #   configMapName: oci-cred
   #   secretName: oci-privatekey
