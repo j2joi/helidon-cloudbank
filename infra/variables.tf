@@ -102,20 +102,6 @@ variable "preferred_cni" {
 }
 
 # node pools
-variable "nodepools" {
-  type        = any
-  description = "Node pools for all clusters"
-  default = {
-    np1 = {
-      shape            = "VM.Standard.E4.Flex",
-      ocpus            = 2,
-      memory           = 32,
-      size             = 3,
-      boot_volume_size = 150,
-    }
-  }
-}
-
 variable "worker_cloud_init" {
   default     = []
   description = "List of maps containing cloud init MIME part configuration for worker nodes. Merged with pool-specific definitions. See https://registry.terraform.io/providers/hashicorp/template/latest/docs/data-sources/cloudinit_config.html#part for expected schema of each element."
@@ -134,4 +120,13 @@ variable "istio_version" {
   default     = "1.20.2"
   description = "Istio version to install"
   type        = string
+}
+
+# hub
+variable "hub_control_plane" {
+  description = "Istio version to install"
+  type        = map
+  default     = {
+    namespace = "hub"
+  }
 }
