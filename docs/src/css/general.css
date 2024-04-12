@@ -8,7 +8,7 @@
 }
 
 html {
-    font-family: "Open Sans", sans-serif;
+    font-family: Inter, sans-serif;
     color: var(--fg);
     background-color: var(--bg);
     text-size-adjust: none;
@@ -22,8 +22,10 @@ body {
 }
 
 code {
-    font-family: var(--mono-font) !important;
-    font-size: var(--code-font-size);
+    font-family:  Consolas, "Ubuntu Mono", Menlo, "DejaVu Sans Mono", monospace, monospace;
+    font-size: 0.9em;
+    font-weight: 500;
+    line-height: 170%;
 }
 
 /* make long words/inline code not x overflow */

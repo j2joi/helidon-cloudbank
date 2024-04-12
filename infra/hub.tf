@@ -81,13 +81,31 @@ module "hub" {
   kubeproxy_mode          = "iptables"
   worker_pool_mode        = "node-pool"
   worker_pools = {
-    tkn-1 = {
-      description      = "node pool to run Tekton"
+    cp = {
+      description      = "node pool used to deploy control plane components such as Argo CD, ora-operator"
       shape            = "VM.Standard.E4.Flex",
       ocpus            = 2,
       memory           = 64,
-      size             = 3,
+      size             = 2,
       boot_volume_size = 150,
+      defined_tags     = { "hub.role" = "cp" },
+      node_labels = {
+        "argocd"       = "true",
+        "clusterapi"   = "true",
+        "ora-operator" = "true"
+      }
+    }
+    monitoring = {
+      description      = "node pool used to run Thanos components"
+      shape            = "VM.Standard.E4.Flex",
+      ocpus            = 2,
+      memory           = 64,
+      size             = 1, # set to 1 for now to test affinity rules for argo cd, capi and ora-operator
+      boot_volume_size = 150,
+      defined_tags     = { "hub.role" = "monitoring" },
+      node_labels = {
+        "app" = "thanos",
+      }
     }
   }
 
