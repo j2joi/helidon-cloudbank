@@ -6,10 +6,10 @@ module "dev" {
   source  = "oracle-terraform-modules/oke/oci"
   version = "5.1.1"
 
-  count = lookup(lookup(var.clusters, "dev"), "enabled") ? 1: 0
+  count = lookup(lookup(var.clusters, "dev"), "enabled", false) ? 1 : 0
 
   home_region = var.home_region
-  region      = lookup(local.regions,lookup(lookup(var.clusters,"dev"),"region"))
+  region      = lookup(local.regions, lookup(lookup(var.clusters, "dev"), "region"))
 
   tenancy_id = var.tenancy_id
 
@@ -38,17 +38,17 @@ module "dev" {
     } if k != "dev"
   ] : []
 
-  vcn_cidrs     = [lookup(lookup(var.clusters,"dev"),"vcn")]
+  vcn_cidrs     = [lookup(lookup(var.clusters, "dev"), "vcn")]
   vcn_dns_label = "dev"
   vcn_name      = "dev"
 
   #subnets
   subnets = {
-    cp       = { newbits = 13, netnum = 2, dns_label = "cp" }
-    int_lb   = { newbits = 11, netnum = 16, dns_label = "ilb" }
-    pub_lb   = { newbits = 11, netnum = 17, dns_label = "plb" }
-    workers  = { newbits = 2, netnum = 1, dns_label = "workers" }
-    pods     = { newbits = 2, netnum = 2, dns_label = "pods" }
+    cp      = { newbits = 13, netnum = 2, dns_label = "cp" }
+    int_lb  = { newbits = 11, netnum = 16, dns_label = "ilb" }
+    pub_lb  = { newbits = 11, netnum = 17, dns_label = "plb" }
+    workers = { newbits = 2, netnum = 1, dns_label = "workers" }
+    pods    = { newbits = 2, netnum = 2, dns_label = "pods" }
   }
 
   # bastion host
@@ -70,14 +70,14 @@ module "dev" {
   control_plane_is_public     = var.oke_control_plane == "public"
   control_plane_allowed_cidrs = [local.anywhere]
   kubernetes_version          = var.kubernetes_version
-  pods_cidr                   = lookup(lookup(var.clusters,"dev"),"pods")
-  services_cidr               = lookup(lookup(var.clusters,"dev"),"services")
+  pods_cidr                   = lookup(lookup(var.clusters, "dev"), "pods")
+  services_cidr               = lookup(lookup(var.clusters, "dev"), "services")
 
 
   # node pools
-  kubeproxy_mode    = "iptables"
-  worker_pool_mode  = "node-pool"
-    worker_pools = {
+  kubeproxy_mode   = "iptables"
+  worker_pool_mode = "node-pool"
+  worker_pools = {
     cloudbank-1 = {
       description      = "node pool to run Tekton"
       shape            = "VM.Standard.E4.Flex",

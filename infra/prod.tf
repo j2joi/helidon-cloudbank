@@ -6,7 +6,7 @@ module "prod" {
   source  = "oracle-terraform-modules/oke/oci"
   version = "5.1.1"
 
-  count = lookup(lookup(var.clusters, "prod"), "enabled") ? 1: 0
+  count = lookup(lookup(var.clusters, "prod"), "enabled", false) ? 1 : 0
 
   home_region = var.home_region
   region      = lookup(local.regions, lookup(lookup(var.clusters, "prod"), "region"))
@@ -75,9 +75,18 @@ module "prod" {
 
 
   # node pools
-  kubeproxy_mode    = "iptables"
-  worker_pool_mode  = "node-pool"
-  worker_pools      = var.nodepools
+  kubeproxy_mode   = "iptables"
+  worker_pool_mode = "node-pool"
+  worker_pools = {
+    cloudbank-1 = {
+      description      = "node pool to run Tekton"
+      shape            = "VM.Standard.E4.Flex",
+      ocpus            = 2,
+      memory           = 64,
+      size             = 3,
+      boot_volume_size = 150,
+    }
+  }
   worker_cloud_init = local.worker_cloud_init
   worker_image_type = "oke"
 
@@ -97,7 +106,7 @@ module "prod" {
       protocol = local.tcp_protocol, port = p, source = "0.0.0.0/0", source_type = local.rule_type_cidr,
     }
   }
-  
+
   user_id = var.user_id
 
   providers = {

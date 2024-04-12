@@ -36,7 +36,8 @@ resource "null_resource" "tools" {
 
 
 resource "null_resource" "set_contexts" {
-  depends_on = [module.hub, module.dev, module.prod, module.dr]
+  # depends_on = [module.hub, module.dev, module.prod, module.dr]
+  depends_on = [ module.hub ]
   for_each   = local.all_cluster_ids
   connection {
     host        = local.hub_operator_ip

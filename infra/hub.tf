@@ -95,18 +95,21 @@ module "hub" {
         "ora-operator" = "true"
       }
     }
-    monitoring = {
-      description      = "node pool used to run Thanos components"
-      shape            = "VM.Standard.E4.Flex",
-      ocpus            = 2,
-      memory           = 64,
-      size             = 1, # set to 1 for now to test affinity rules for argo cd, capi and ora-operator
-      boot_volume_size = 150,
-      defined_tags     = { "hub.role" = "monitoring" },
-      node_labels = {
-        "app" = "thanos",
-      }
-    }
+    # force all pods to cp node pools so we can create a dynamic group for @j2joi. 
+    # TODO: set labels on cp node pool, install Argo CD with helm chart and set nodeSelectors and affinity
+    #       so Argo CD and ora-operator deploy on cp worker nodes
+    # monitoring = {
+    #   description      = "node pool used to run Thanos components"
+    #   shape            = "VM.Standard.E4.Flex",
+    #   ocpus            = 2,
+    #   memory           = 64,
+    #   size             = 1, # set to 1 for now to test affinity rules for argo cd, capi and ora-operator
+    #   boot_volume_size = 150,
+    #   defined_tags     = { "hub.role" = "monitoring" },
+    #   node_labels = {
+    #     "app" = "thanos",
+    #   }
+    # }
   }
 
   worker_cloud_init = local.worker_cloud_init
@@ -134,4 +137,63 @@ module "hub" {
     oci      = oci.hub
     oci.home = oci.home
   }
+}
+
+locals {
+  hub_state_id           = module.hub[0].state_id
+  hub_control_plane_name = format("hub-controlplane-%v", local.hub_state_id)
+
+  # dynamic group membership
+  cp_dynamic_group_rule = format("ALL {tag.%v.role='cp'}", lookup(var.hub_control_plane,"namespace","cp"))
+  
+  # policies for control plane node pool dynamic group
+  policy_oci_capi = [
+    "Allow dynamic-group %v to manage cluster-node-pools in compartment id %v",
+    "Allow dynamic-group %v to manage compute-management-family in compartment id %v",
+    "Allow dynamic-group %v to manage instance-family in compartment id %v",
+    "Allow dynamic-group %v to manage volume-family in compartment id %v",
+    "Allow dynamic-group %v to use subnets in compartment id %v",
+    "Allow dynamic-group %v to read virtual-network-family in compartment id %v",
+    "Allow dynamic-group %v to use vnics in compartment id %v",
+    "Allow dynamic-group %v to inspect compartments in compartment id %v",
+    "Allow dynamic-group %v to use network-security-groups in compartment id %v",
+    "Allow dynamic-group %v to manage cluster-family in compartment id %v"
+  ]
+
+  policy_oci_db    = ["Allow dynamic-group %v to manage autonomous-database-family in compartment id %v"]
+  policy_oci_vault = ["Allow dynamic-group %v to manage secret-family in compartment id %v"]
+
+  combined_policies = flatten([local.policy_oci_capi, local.policy_oci_db,local.policy_oci_vault])
+
+  control_plane_policy_statements = tolist([
+    for s in local.combined_policies: formatlist(s,oci_identity_dynamic_group.hub_cp.name,var.compartment_id)
+  ])
+}
+
+resource "oci_identity_dynamic_group" "hub_cp" {
+  provider       = oci.home
+  compartment_id = var.tenancy_id # dynamic groups exist in root compartment (tenancy)
+  description    = format("Dynamic group for hub control plane node pool for OKE Terraform state %v", local.hub_state_id)
+  matching_rule  = local.cp_dynamic_group_rule
+  name           = local.hub_control_plane_name
+  defined_tags   = { "hub.role" = "cp" }
+  lifecycle {
+    ignore_changes = [defined_tags, freeform_tags]
+  }
+}
+
+resource "oci_identity_policy" "hub_cp" {
+  provider       = oci.home
+  compartment_id = var.compartment_id
+  description    = format("Dynamic group for hub control plane node pool for OKE Terraform state %v", local.hub_state_id)
+  name           = local.hub_control_plane_name
+  statements     = flatten(local.control_plane_policy_statements)
+  defined_tags   = { "hub.role" = "cp" }
+  lifecycle {
+    ignore_changes = [defined_tags, freeform_tags]
+  }
+}
+
+output "hub_dynamic_group_name" {
+  value = oci_identity_dynamic_group.hub_cp.name
 }
