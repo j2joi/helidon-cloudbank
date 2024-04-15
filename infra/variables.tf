@@ -130,3 +130,55 @@ variable "hub_control_plane" {
     namespace = "hub"
   }
 }
+
+////////////////////////
+// oci vault integration
+variable "create_new_encryption_key" {
+  default = true
+  description = "Create a new encryption key in OCI?"
+  type = bool
+}
+
+variable "use_encryption_from_oci_vault" {
+  default = false
+  description = "Use encryption from OCI Vault?"
+  type = bool
+}
+
+variable "existent_encryption_key_id" {}
+
+variable "create_vault_policies_for_group" {
+  default = false
+}
+////////////////////////
+
+/////////////////////////
+variable "create_oci_service_user" {
+  default = false
+  description = "Create a user to deploy Cloudbank in OCI"
+  type = bool
+}
+
+variable "create_dynamic_group_for_nodes_in_compartment" {
+  default = false
+  description = "Create a Dynamic Group for OKE nodes?"
+  type = bool
+} 
+
+variable "create_compartment_policies" {
+  default = true
+  description = "Create a Comparment Policies for OCI Services?"
+  type = bool
+} 
+
+variable "create_tenancy_policies" {
+  default = true
+  description = "Create Tenancy level Policies?"
+  type = bool
+}
+
+variable "user_admin_group_for_vault_policy" {
+  default = "Cloudbank Administrators"
+  type = string
+}
+////////////////////////
