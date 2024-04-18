@@ -24,11 +24,11 @@ resources:
 components:
 - ../../components/autonomous/bind
 # - ../../components/oci/credentials
-- ../../components/autonomous/patches
+# - ../../components/autonomous/patches
 
-#Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
-secretGenerator:
-- behavior: replace
-  envs:
-  - db-admin.env
-  name: cloudbankdb-admin-password
+# #Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
+# secretGenerator:
+# - behavior: replace
+#   envs:
+#   - db-admin.env
+#   name: cloudbankdb-admin-password

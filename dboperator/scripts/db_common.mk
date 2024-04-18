@@ -12,3 +12,15 @@ setup-prereqs:
 ## dboperator: Configures Oracle Database Operator in K8s cluster specified in ~/.kube/config.
 dboperator:
 	kubectl apply -f https://raw.githubusercontent.com/oracle/oracle-database-operator/main/oracle-database-operator.yaml
+
+
+# ##################
+#  #############
+# Actions
+# #############
+
+# TODO
+.check-dboperator: kubectl
+	@output=$$(kubectl get crd autonomousdatabases.database.oracle.com 2>&1) || (echo "****" && echo "**** ERROR: Cannot continue CRDs not installed ****" && echo "****"; exit 1)
+	@output=$$(kubectl get pods -n oracle-database-operator-system -lcontrol-plane=controller-manager |grep -i Running 2>&1) || (echo "****" && echo "**** ERROR: Cannot continue Oracle DB pods not running ****" && echo "****"; exit 1)
+	@echo "DB operator is Up and Running"

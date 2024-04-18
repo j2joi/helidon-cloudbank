@@ -8,14 +8,14 @@ spec:
     dbName: cloudbank
     displayName: cloudbank-adb
     cpuCoreCount: 1
-    adminPassword:
-      k8sSecret:
-        name: cloudbankdb-admin-password
+    # adminPassword:
+      # k8sSecret:
+      #   name: cloudbankdb-admin-password
     wallet:
       name: instance-wallet
-      password:
-        k8sSecret:
-          name: db-wallet-secret
+      # password:
+        # k8sSecret:
+        #   name: db-wallet-secret
     dataStorageSizeInTBs: 1
     # networkAccess:
     #   accessType: PUBLIC

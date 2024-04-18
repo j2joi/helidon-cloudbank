@@ -12,16 +12,16 @@ nameSuffix:
   kind: AutonomousDatabase
 - path: metadata/name
   kind: AutonomousDatabase
-nameReference:
-- kind: Secret
-  fieldSpecs:
-  - path: spec/details/adminPassword/k8sSecret
-    kind: AutonomousDatabase
-  - path: spec/details/wallet/password/k8sSecret/name
-    kind: AutonomousDatabase
-  - path: spec/ociConfig/secretName
-    kind: AutonomousDatabase
-- kind: ConfigMap
-  fieldSpecs:    
-  - path: spec/ociConfig/configMapName
-    kind: AutonomousDatabase
+# nameReference:
+# - kind: Secret
+#   fieldSpecs:
+#   - path: spec/details/adminPassword/k8sSecret
+#     kind: AutonomousDatabase
+#   - path: spec/details/wallet/password/k8sSecret/name
+#     kind: AutonomousDatabase
+#   - path: spec/ociConfig/secretName
+#     kind: AutonomousDatabase
+# - kind: ConfigMap
+#   fieldSpecs:    
+#   - path: spec/ociConfig/configMapName
+#     kind: AutonomousDatabase

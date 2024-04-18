@@ -47,7 +47,40 @@ oracle-database-operator-system   oracle-database-operator-controller-manager-75
 
 Oracle Database Operator allows you to to bind to an existing Oracle Database or create a new one in your Oracle Cloud Account. 
 
-### Bind existing Oracle Autonomous Database with OCI API
+### Bind existing Oracle Autonomous Database using Instance Principal authentication and OCI Vault secrets.
+
+Create Wallet Password secret and Database Admin secret before attempting to bind to an existing Autonomous Database in your Tenancy. export variables WALLET_OCI_SECRET_OCID, ADMIN_PASS_OCI_SECRET_OCID with the respective OCI secret OCIDs. 
+Also, OCI Policies granting permissions to OKE workers nodes must be in place for the OKE cluster you are attempting to deploy AutonomousDatabase resources. 
+Creating hub cluster as part of the infra layer, will automatically create them for you. 
+
+```bash
+$> cd dboperator
+$> export KUBCONFIG=<path to your OKE cluster kubeconfig file. if it is in default path, no need to export>
+$> export OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
+$> export WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.xxxXXXXX
+$> export ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.xxxXXXXX
+$> export OCI_VAULT=true
+make adb/bind/vault deploy
+```
+
+### Bind existing Oracle Autonomous Database using API authentication and OCI Vault secrets.
+
+Create Wallet Password secret and Database Admin secret before attempting to bind to an existing Autonomous Database in your Tenancy. export variables WALLET_OCI_SECRET_OCID, ADMIN_PASS_OCI_SECRET_OCID with the respective OCI secret OCIDs. 
+Also, OCI Policies granting permissions to OKE workers nodes must be in place for the OKE cluster you are attempting to deploy AutonomousDatabase resources. 
+Creating hub cluster as part of the infra layer, will automatically create them for you. 
+
+
+```bash
+$> cd dboperator
+$> export OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
+$> export WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.xxxXXXXX
+$> export ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.xxxXXXXX
+$> export OCI_VAULT=true
+make adb/bind/vault/api deploy
+```
+
+
+### Bind existing Oracle Autonomous Database using API authentication and kubernetes secrets.
 
 All build actions are defined in the Modules' Makefile.  Makefile eventualy calls kustomize to create an overlay directory (OVERLAY_PATH) where kustomize.yaml will describe the replacement on kubernetes definitions in the base directory. 
 Variables that affect deployment in runtime are defined in setup/common.mk Makefile. 
@@ -62,9 +95,10 @@ Optional:
   
 ```bash
 $> cd dboperator
+$> export OCI_VAULT=false
 $> export OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
-$> make adb/bind/api deploy 
-===========> Patching /spec/details/autonomousDatabaseOCID ocid1.autonomousdatabase.oc1.iad.anuwcljrdoggtjaaoldhkchoq5cubwbqvf5toiesignqctedu2shauh2z2zq
+$> make adb/bind/secrets/api deploy 
+===========> Patching /spec/details/autonomousDatabaseOCID ocid1.autonomousdatabase.oc1.xXXXXXXXXXXX
 ===========> Success patching dbName
 ===========> Binding to an existing Oracle Autonomous Database via DBOperator
 ===========> Authenticating to OCI via API Key
@@ -93,9 +127,10 @@ Optional:
   
 ```bash
 $> cd dboperator
+$> export OCI_VAULT=false
 $> export OCI_ADB_OCID=ocid1.autonomousdatabase.oc1.xxXXXXXX
-$> make adb/bind/principal deploy 
-===========> Patching /spec/details/autonomousDatabaseOCID ocid1.autonomousdatabase.oc1.iad.anuwcljrdoggtjaaoldhkchoq5cubwbqvf5toiesignqctedu2shauh2z2zq
+$> make adb/bind/secrets deploy 
+===========> Patching /spec/details/autonomousDatabaseOCID ocid1.autonomousdatabase.XXXXXXXXXXX
 ===========> Success patching dbName
 ===========> Binding to an existing Oracle Autonomous Database via DBOperator
 ===========> Authenticating to OCI via API Key
@@ -130,7 +165,7 @@ $> make adb/create/api deploy
 ===========> Creating an Oracle Autonomous Database Instance via DBOperator
 make .adb-create-compartment-patch
 make[1]: Entering directory '/home/opc/helidon/cloudbank/dboperator'
-===========> Attempting to replace compartment ocid ocid1.compartment.oc1..aaaaaaaaedp6oipcdpkx3md6c3ecdfltlq7wl7lb5q2oj4756edqk2lvj5zq
+===========> Attempting to replace compartment ocid ocid1.compartment.oc1..XXXXXXX
 make[1]: Leaving directory '/home/opc/helidon/cloudbank/dboperator'
 Copying OCI API key to "overlays/k8s/oci-privatekey.yaml". Path is accessible to Kustomize
 
@@ -204,22 +239,41 @@ $>make clean
 ### More Options 
 
 ```bash
-make
 
 Usage: make <TARGETS> ...
 
 Targets:
 
   help                         Show this help info.
-  adb/rename                   Patch database spec/details/dbName with DBNAME
-  adb/create/api               Creates an Autonomous Database via DB Operator
-                               Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX
-  adb/bind                     Bind to an existing Oracle Autonomous Database in OCI via DBOperator
-  adb/unbind                   Unbind to an existing Oracle Autonomous Database in OCI via DBOperator
   adb/terminate                Terminate and existing Oracle Autonomous Database in OCI via DBOperator
   adb/wallet                   Sets ADB wallet password in a secret
   oci/api                      Sets OCI API Private Key as ConfigMap
-  adb/bind/api                 make DRY_RUN=false OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX
+  adb/rename                   Patch database spec/details/dbName with DBNAME
+  adb/create/secrets/api       Creates an Autonomous Database via DB Operator
+                               Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX
+  adb/create/secrets           Creates an Autonomous Database via DB Operator
+                               Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX
+  adb/create/vault            	Creates an Autonomous Database via DB Operator (Instance Principal)
+                               Requires
+                               OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX
+                               WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
+                               ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.ZZZZ
+                               OCI_VAULT=true
+  adb/create/vault/api        	Creates an Autonomous Database via DB Operator (OCI API)
+                               Requires
+                               OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX
+                               WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
+                               ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.ZZZZ
+                               OCI_VAULT=true
+  adb/bind                     Bind to an existing Oracle Autonomous Database in OCI via DBOperator
+  adb/unbind                   Unbind to an existing Oracle Autonomous Database in OCI via DBOperator
+  adb/bind/secrets             make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX
+                               -> Optional Vars - DBNAME=(new name for database)
+  adb/bind/api                 make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX
+                               -> Optional Vars - DBNAME=(new name for database)
+  adb/bind/vault               make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
+                               -> Optional Vars - DBNAME=(new name for database)
+  adb/bind/vault/api           make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
                                -> Optional Vars - DBNAME=(new name for database)
   deploy                       Kustomize build and apply
   undeploy                     Undeploy

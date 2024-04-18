@@ -7,23 +7,23 @@ resources:
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-#Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
-secretGenerator:
-- name: cloudbankdb-admin-password
-  literals:
-    - cloudbankdb-admin-password=""
-  options:
-    disableNameSuffixHash: true  
+# #Create a Kubernetes Secret to hold the password of the ADMIN user. The key and the name of the secret must be the same.
+# secretGenerator:
+# - name: cloudbankdb-admin-password
+#   literals:
+#     - cloudbankdb-admin-password=""
+#   options:
+#     disableNameSuffixHash: true  
 
-configMapGenerator:
-- name: oci-cred
-  literals:   
-    - tenancy=tenancy
-    - user=user
-    - fingerprint=fingerprint
-    - region=region
-  options:
-    disableNameSuffixHash: true  
+# configMapGenerator:
+# - name: oci-cred
+#   literals:   
+#     - tenancy=tenancy
+#     - user=user
+#     - fingerprint=fingerprint
+#     - region=region
+#   options:
+#     disableNameSuffixHash: true  
     
 configurations:
 - kustomizeconfig/autonomous.yaml  
