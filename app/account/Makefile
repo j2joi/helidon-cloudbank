@@ -78,6 +78,10 @@ debug/image: manifests kustomize
 	cd base && $(KUSTOMIZE) edit add patch --path ../../../base/patch-image-pull-always.yaml --name account --kind Deployment
 	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl apply -f -
 
+.PHONY: ci
+ci: 
+	@touch $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE)
+
 #Secrets
 $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE):
 	@echo "===========> Creating configmap with DB connection settings $(K8S_DB_CONN_CONFIGMAP) file $@"
