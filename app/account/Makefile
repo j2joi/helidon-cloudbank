@@ -117,12 +117,16 @@ undeploy: ## Undeploy module from the K8s cluster specified in ~/.kube/config. C
 
 
 
-## account/release: Deploy Account Module
+## account/release: Update Manifests with released image
 .PHONY: account/release
 account/release: manifests kustomize .init_kustomize db/settings ## Deploy module to the K8s cluster specified in ~/.kube/config.
 	@echo "===========> Deploying CloudBank Account Module with Container Image=${REMOTE_IMG}:${IMG_TAG}"
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image account=${REMOTE_IMG}:${IMG_TAG}	
-	$(MAKE) deploy
+	
+
+## install: Deploy to Kubernetes 
+.PHONY: install
+install: account/release deploy 
 
 ## clean: Delete OVERLAY files and directory
 
