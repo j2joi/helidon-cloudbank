@@ -35,6 +35,7 @@ jobs:
           REGISTRY_REPO: ${{ secrets.DOCKER_REGISTRY_URL }} 
           NAMESPACE: ${{ secrets.DOCKER_REGISTRY_NAMESPACE }}
       - name: Kustomize updates
+        working-directory: src/app/account/  
         run: |
           make account/release
         env:
@@ -43,6 +44,7 @@ jobs:
           REG_PASS: ${{ secrets.DOCKER_PASSWORD }}
           REGISTRY_REPO: ${{ secrets.DOCKER_REGISTRY_URL }} 
           NAMESPACE: ${{ secrets.DOCKER_REGISTRY_NAMESPACE }}  
+        
   copy-files:
     needs: build
     runs-on: ubuntu-latest
