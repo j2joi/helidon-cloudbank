@@ -37,6 +37,7 @@ jobs:
       - name: Kustomize updates
         working-directory: src/app/account/  
         run: |
+          make ci
           make account/release
         env:
           DRY_RUN: true
