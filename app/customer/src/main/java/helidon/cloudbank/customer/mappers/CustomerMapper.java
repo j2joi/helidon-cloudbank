@@ -13,8 +13,8 @@ import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 import java.util.List;
 
-import helidon.cloudbank.customer.dto.CustomerDto;
-import helidon.cloudbank.customer.dto.CustomerSecureDto;
+import helidon.cloudbank.dto.CustomerDto;
+import helidon.cloudbank.dto.CustomerSecureDto;
 
 
 @Mapper(

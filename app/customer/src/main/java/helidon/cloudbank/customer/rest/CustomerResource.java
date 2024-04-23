@@ -6,7 +6,7 @@ import java.util.Optional;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
-import helidon.cloudbank.customer.dto.CustomerDto;
+import helidon.cloudbank.dto.CustomerDto;
 import helidon.cloudbank.customer.svc.CustomerService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -48,7 +48,8 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomerById(@PathParam("id") String id) {
-        Optional<CustomerDto> c = service.getCustomerById(id);
+        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
+        Optional<CustomerDto> c = service.getCustomerById(dto);
 
         if (c.isPresent()) {
             return Response.ok(c.get()).build();
@@ -62,7 +63,8 @@ public class CustomerResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Counted(absolute = true)
     public Response getCustomerByEmail(@PathParam("email") String email) {
-        Optional<CustomerDto> c = service.getCustomerByEmail(email);
+        CustomerDto dto = new CustomerDto(-1,"",email);
+        Optional<CustomerDto> c = service.getCustomerByEmail(dto);
         if (c.isPresent()) {
             return Response.ok(c.get()).build();
         } else {
@@ -77,7 +79,8 @@ public class CustomerResource {
     @Transactional(Transactional.TxType.REQUIRED)
     public Response deleteCustomer(@PathParam("id") String id) {
         try {
-            service.deleteCustomer(id);
+            CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
+            service.deleteCustomer(dto);
             return Response.status(Response.Status.NO_CONTENT).build();
         } catch (Exception e) {
             return Response.status(Response.Status.NO_CONTENT).build();
