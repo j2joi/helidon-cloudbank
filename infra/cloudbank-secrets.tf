@@ -8,12 +8,12 @@
 // autonomousDatabaseOCID: ocid1.autonomousdatabase...
 // wallet:
 //   # Insert a name of the secret where you want the wallet to be stored. The default name is <metadata.name>-instance-wallet.
-//   name: instance-wallet
+//   name: cloudbank-db-wallet
 //   password:
 //     # Comment out k8sSecret and uncomment ociSecret if you pass the admin password using OCI Secret.
 //     k8sSecret:
 //       # The Name of the K8s secret where you want to hold the password of the ADMIN account.
-//       name: instance-wallet-password
+//       name: cloudbank-db-wallet-password
 //     # ociSecret:
 //     #   # The OCID of the OCI Secret that holds the password of the ADMIN account. It should start with ocid1.vaultsecret... .
 //     #   ocid: ocid1.vaultsecret...  

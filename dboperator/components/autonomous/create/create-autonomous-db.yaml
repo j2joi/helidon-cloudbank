@@ -12,7 +12,7 @@ spec:
       # k8sSecret:
       #   name: cloudbankdb-admin-password
     wallet:
-      name: instance-wallet
+      name: cloudbank-db-wallet
       # password:
         # k8sSecret:
         #   name: db-wallet-secret

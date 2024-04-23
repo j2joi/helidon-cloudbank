@@ -124,7 +124,7 @@ variable "istio_version" {
 
 # hub
 variable "hub_control_plane" {
-  description = "Istio version to install"
+  description = "OCI tag namespace for hub cluster. Used to determine dynamic group membership to allow cluster api operator to manage OCI resources"
   type        = map
   default     = {
     namespace = "hub"

@@ -129,7 +129,7 @@ $(OVERLAY_PATH)/$(PATCH_ADB_WALLET_OCI_VAULT_FILE):
 
 .PHONY: adb/wallet/vault
 adb/wallet/vault: .adb-wallet-vault-ocid
-	@echo "===========> Setting Oracle Autonomous Database Wallet from OCI Vault"	
+	@echo "===========> Setting Oracle Autonomous Database Wallet Password to OCI Vault Secret"	
 	@$(call add-kind-patch,$(OVERLAY_PATH),$(PATCH_ADB_WALLET_OCI_VAULT_FILE),$(ADB_RESOURCE_NAME),$(ADB_KIND))
 
 # #### End:  ADB Wallet Vault ###########

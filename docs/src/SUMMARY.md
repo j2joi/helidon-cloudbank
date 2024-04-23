@@ -4,7 +4,7 @@
 - [Infrastructure Guide](./infra/gs.md)
   - [Hub](./infra/hub.md)
   - [Dev](./infra/dev.md)
-  - [Vualt](./infra/vault.md)
+  - [Vault](./infra/vault.md)
 - [Application Development Guide]()
 - [Deployment Guide](./dep/deployment.md)
 - [Observability Guide]()

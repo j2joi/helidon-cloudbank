@@ -45,12 +45,19 @@ oracle-database-operator-system   oracle-database-operator-controller-manager-75
 
 ## Binding or Creating an Oracle Database
 
-Oracle Database Operator allows you to to bind to an existing Oracle Database or create a new one in your Oracle Cloud Account. 
+Oracle Database Operator allows you to bind to an existing Oracle Database or create a new one in your Oracle Cloud Account. 
 
 ### Bind existing Oracle Autonomous Database using Instance Principal authentication and OCI Vault secrets.
 
-Create Wallet Password secret and Database Admin secret before attempting to bind to an existing Autonomous Database in your Tenancy. export variables WALLET_OCI_SECRET_OCID, ADMIN_PASS_OCI_SECRET_OCID with the respective OCI secret OCIDs. 
+Create Wallet Password secret and Database Admin secret before attempting to bind to an existing Autonomous Database in your Tenancy. 
+
+export variables WALLET_OCI_SECRET_OCID, ADMIN_PASS_OCI_SECRET_OCID with the respective OCI secret OCIDs. 
+
 Also, OCI Policies granting permissions to OKE workers nodes must be in place for the OKE cluster you are attempting to deploy AutonomousDatabase resources. 
+OCI Policies required should grant access to manage autonomous-database-family. Policies are created as part of the Terraform plan  [hub terraform](../infra/hub.tf)
+```
+policy_oci_db    = ["Allow dynamic-group %v to manage autonomous-database-family in compartment id %v"]
+```
 Creating hub cluster as part of the infra layer, will automatically create them for you. 
 
 ```bash

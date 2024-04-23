@@ -17,7 +17,7 @@ DB_CONN_ENV_FILE=db_credentials.env
 KUSTOMIZE_FILE=kustomization.yaml
 KUSTOMIZE_DB_VOLUME_MOUNT_PATCH_FILE=mount_patch.yaml
 ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
-K8S_DB_WALLET_SECRET=instance-wallet
+K8S_DB_WALLET_SECRET=cloudbank-db-wallet
 # DRY_RUN = True,  will not create resources in the Kubernetes cluster
 DRY_RUN=false
 
