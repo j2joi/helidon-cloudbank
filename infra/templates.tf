@@ -5,9 +5,9 @@ locals {
 
   all_cluster_ids = merge(
     { hub = one(element([module.hub[*].cluster_id],0)) },
-    # { dev = one(element([module.dev[*].cluster_id],0)) },
-    # { prod = one(element([module.prod[*].cluster_id],0)) },
-    # { dr = one(element([module.dr[*].cluster_id],0)) }
+    { dev = one(element([module.dev[*].cluster_id],0)) },
+    { prod = one(element([module.prod[*].cluster_id],0)) },
+    { dr = one(element([module.dr[*].cluster_id],0)) }
   )
 
   kubeconfig_templates = {
