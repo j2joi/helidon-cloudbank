@@ -2,53 +2,82 @@
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
 package helidon.cloudbank.customer.svc;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import helidon.cloudbank.customer.dto.CustomerDto;
+import helidon.cloudbank.customer.mappers.CustomerMapper;
+import helidon.cloudbank.customer.model.Customer;
+import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.CustomerDto;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class CustomerService {
 
-    private final CustomerRepository repository;
-
-    @Inject
-    public CustomerService(CustomerRepository repository) {
-        this.repository = repository;
-    }
+    @PersistenceContext(unitName = "customer")
+    private EntityManager entityManager;
 
     public List<CustomerDto> getAllCustomers() {
-        return repository.getAllCustomers();
+        // CustomerMapper.INSTANCE.toCustomer( customerDto );
+        // mapper.employeeToEmployeeDTO(entity);
+        TypedQuery<Customer> query = entityManager.createNamedQuery("getCustomers", Customer.class);
+        List<CustomerDto> customerDtos= CustomerMapper.INSTANCE.customersToCustomerDtos(query.getResultList());
+        return customerDtos;
     }
 
-    public Optional<CustomerDto> getCustomerById(String id) {
-        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
-        return repository.getCustomerById(dto);
+    public Optional<CustomerDto> getCustomerById(CustomerDto dto) {
+        Customer c = entityManager.find(Customer.class, dto.id());
+        CustomerDto response=CustomerMapper.INSTANCE.customerToCustomerDto(c);
+        return Optional.ofNullable(response);
     }
 
-    public Optional<CustomerDto> getCustomerByEmail(String email) {
-        CustomerDto dto = new CustomerDto(-1,"",email);
-        return repository.getCustomerByEmail(dto);
+    public Optional<CustomerDto> getCustomerByEmail(CustomerDto dto) {
+        TypedQuery<Customer> query = entityManager.createNamedQuery("getCustomerByEmail", Customer.class);
+        Customer c = query.setParameter("email", dto.email()).getSingleResult();
+        CustomerDto response=CustomerMapper.INSTANCE.customerToCustomerDto(c);
+        return Optional.ofNullable(response);
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
-    public CustomerDto createCustomer(CustomerDto c) {
-        return repository.createCustomer(c);
+    public CustomerDto createCustomer(CustomerDto dto) {
+        Customer c =CustomerMapper.INSTANCE.fromCustomerDto(dto);
+        entityManager.persist(c);
+        return dto;
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
-    public CustomerDto updateCustomer(CustomerDto c) {
-        return repository.updateCustomer(c);
+    public CustomerDto updateCustomer(CustomerDto dto) {
+        Customer c =CustomerMapper.INSTANCE.fromCustomerDto(dto);
+        Optional<Customer> existingCustomer = Optional.ofNullable(entityManager.getReference(Customer.class, c.getId()));
+        if (existingCustomer.isPresent()) {
+            entityManager.merge(c);
+        }
+        return dto;
+    }
+
+    @Transactional(Transactional.TxType.REQUIRED)
+    public void deleteCustomer(CustomerDto dto) { 
+    // public void deleteCustomer(String id) {
+        Customer c =CustomerMapper.INSTANCE.fromCustomerDto(dto);
+        Optional<Customer> result = Optional.ofNullable(entityManager.getReference(Customer.class, c.getId()));
+        if (result.isPresent()) {
+            entityManager.remove(result.get());
+        }
+    }
+
+    public List<AccountDto> findAccountsByCustomer(CustomerDto dto) {
+        // TODO
+        var sortedAccounts = new ArrayList<AccountDto>();
+        // Get lists from Accounts Service  
+        sortedAccounts.sort(Comparator.comparing(AccountDto::openedDate));
+        return Collections.unmodifiableList(sortedAccounts);
+
     }    
-
-    @Transactional(Transactional.TxType.REQUIRED)
-    public void deleteCustomer(String id) {
-        CustomerDto dto = new CustomerDto(Long.valueOf(id),"","");
-        repository.deleteCustomer(dto);
-    }
-
-
 }

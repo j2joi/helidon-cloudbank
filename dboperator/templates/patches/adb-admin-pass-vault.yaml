@@ -6,9 +6,8 @@ kind: AutonomousDatabase
 metadata:
   name: cloudbank-adb
 spec:
-  details:
-    wallet:
-      name: instance-wallet
-      password:
-        k8sSecret:
-          name: db-wallet-secret
+  details:    
+    adminPassword:
+      ociSecret:
+        ocid: ocid1.vaultsecret...
+    

@@ -78,6 +78,10 @@ debug/image: manifests kustomize
 	cd base && $(KUSTOMIZE) edit add patch --path ../../../base/patch-image-pull-always.yaml --name account --kind Deployment
 	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl apply -f -
 
+.PHONY: ci
+ci: 
+	@touch $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE)
+
 #Secrets
 $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE):
 	@echo "===========> Creating configmap with DB connection settings $(K8S_DB_CONN_CONFIGMAP) file $@"
@@ -116,12 +120,17 @@ undeploy: ## Undeploy module from the K8s cluster specified in ~/.kube/config. C
 	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl delete --ignore-not-found=$(ignore-not-found) -f -
 
 
-## account/release: Deploy Account Module
+
+## account/release: Update Manifests with released image
 .PHONY: account/release
 account/release: manifests kustomize .init_kustomize db/settings ## Deploy module to the K8s cluster specified in ~/.kube/config.
 	@echo "===========> Deploying CloudBank Account Module with Container Image=${REMOTE_IMG}:${IMG_TAG}"
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image account=${REMOTE_IMG}:${IMG_TAG}	
-	$(MAKE) deploy
+	
+
+## install: Deploy to Kubernetes 
+.PHONY: install
+install: account/release deploy 
 
 ## clean: Delete OVERLAY files and directory
 
