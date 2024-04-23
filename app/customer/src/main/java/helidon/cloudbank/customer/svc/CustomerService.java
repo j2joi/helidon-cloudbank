@@ -13,7 +13,6 @@ import helidon.cloudbank.customer.model.Customer;
 import helidon.cloudbank.dto.AccountDto;
 import helidon.cloudbank.dto.CustomerDto;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
@@ -34,7 +33,7 @@ public class CustomerService {
     }
 
     public Optional<CustomerDto> getCustomerById(CustomerDto dto) {
-        Customer c = entityManager.find(Customer.class, Long.valueOf(dto.id()));
+        Customer c = entityManager.find(Customer.class, dto.id());
         CustomerDto response=CustomerMapper.INSTANCE.customerToCustomerDto(c);
         return Optional.ofNullable(response);
     }
