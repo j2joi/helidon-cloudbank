@@ -11,7 +11,7 @@ OVERLAY_OCI_VAULT_DIR = oci-vault
 OVERLAY_K8S_SECRETS_PATH =$(OVERLAY_DIR)/$(OVERLAY_K8S_SECRETS_DIR)
 OVERLAY_OCI_VAULT_PATH =$(OVERLAY_DIR)/$(OVERLAY_OCI_VAULT_DIR)
 PATCH_DIR= patches
-OVERLAY_PATH=$(OVERLAY_DIR)
+OVERLAY_PATH ?= $(OVERLAY_DIR)
 K8S_DB_CONN_CONFIGMAP=cloudbank-atp
 DB_CONN_ENV_FILE=db_credentials.env
 KUSTOMIZE_FILE=kustomization.yaml
@@ -20,6 +20,10 @@ ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
 K8S_DB_WALLET_SECRET=cloudbank-db-wallet
 # DRY_RUN = True,  will not create resources in the Kubernetes cluster
 DRY_RUN=false
+
+DRY_RUN ?= false # True,  will not create resources in the Kubernetes cluster
+
+
 
 # ==============================================================================
 # define the default goal
@@ -51,6 +55,16 @@ KUSTOMIZE ?= $(LOCALBIN)/kustomize
 CONTAINER_RT ?= /usr/bin/docker
 DIRS=$(shell ls)
 
+
+###########
+# utility to print var value
+print-%: ; @echo $* = $($*)
+
+# utility to print all variables
+printvars:
+	@$(foreach V,$(sort $(.VARIABLES)),            \
+	$(if $(filter-out environ% default automatic,  \
+	$(origin $V)),$(info $V=$($V) ($(value $V)))))
 
 ###Define
 define add-kind-patch
