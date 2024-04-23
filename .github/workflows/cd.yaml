@@ -1,9 +1,9 @@
-name: Helidon Account Module - build, publish, release
+name: kustomize to private repo
 
 on: # Rebuild any PRs and main branch changes
-  push:
+  pull_request:
     branches:
-      - 'issue-29'
+      - dev
     paths:
     - 'app/account/**'
 

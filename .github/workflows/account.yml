@@ -1,0 +1,47 @@
+name: Helidon Account Module - build, publish,release
+
+on: # Rebuild any PRs and main branch changes
+  pull_request:
+    branches:
+      - main
+    paths:
+    - 'app/account/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3  
+        with:
+          path: 'src'
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: false
+      - name: Install Dependencies
+        working-directory: src/app/account/
+        run: |
+          echo "yq, kustomize, jq needed."
+          make test
+
+      - name: Build, Tag and PushContainers
+        working-directory: src/app/account/
+        run: |
+          make container/build
+          make container/tag
+          make container/push
+        env:
+          REG_USER: ${{ secrets.DOCKER_USERNAME }}
+          REG_PASS: ${{ secrets.DOCKER_PASSWORD }}
+          REGISTRY_REPO: ${{ secrets.DOCKER_REGISTRY_URL }} 
+          NAMESPACE: ${{ secrets.DOCKER_REGISTRY_NAMESPACE }}
+      - name: Kustomize updates
+        working-directory: src/app/account/  
+        run: |
+          make ci
+          make account/release
+        env:
+          DRY_RUN: true
+          REG_USER: ${{ secrets.DOCKER_USERNAME }}
+          REG_PASS: ${{ secrets.DOCKER_PASSWORD }}
+          REGISTRY_REPO: ${{ secrets.DOCKER_REGISTRY_URL }} 
+          NAMESPACE: ${{ secrets.DOCKER_REGISTRY_NAMESPACE }}          
