@@ -21,6 +21,12 @@ K8S_DB_WALLET_SECRET=instance-wallet
 # DRY_RUN = True,  will not create resources in the Kubernetes cluster
 DRY_RUN=false
 
+# ================
+# TODO replace with another strategy to get OS and ARCH
+GOOS ?= $(shell go env GOOS)
+GOARCH ?= $(shell go env GOARCH)
+
+
 # ==============================================================================
 # define the default goal
 #
@@ -77,8 +83,7 @@ deps:
 .PHONY: manifests
 manifests: kustomize #controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
 	@echo "===========> Generating manifests.. future use option"
-	cd base 
-	$(KUSTOMIZE) build overlays/oke
+	
 
 
 ## repo/login: Auto login to a Container Repository.
@@ -95,7 +100,7 @@ OVERLAY_PATH=$(OVERLAY_K8S_SECRETS_PATH)
 endif
 $(shell mkdir -p $(OVERLAY_PATH))
 
-.init_kustomize:
+.init_kustomize: .oci-vault
 	@echo "Creating Overlay $(OVERLAY_PATH)"
 ifeq (,$(wildcard $(OVERLAY_PATH)/$(KUSTOMIZE_FILE)))
 	@cd $(OVERLAY_PATH) || exit 1 && $(KUSTOMIZE) create && $(KUSTOMIZE) edit add base ../../base
@@ -120,8 +125,8 @@ $(KUSTOMIZE): $(LOCALBIN)
 	fi
 	test -s $(LOCALBIN)/kustomize || { curl -Ss $(KUSTOMIZE_INSTALL_SCRIPT) | bash -s -- $(subst v,,$(KUSTOMIZE_VERSION)) $(LOCALBIN); }
 
-.PHONY: test
-test:  
+.PHONY: envdebug
+envdebug:  
 	@echo "===========> ENV VARS"
 	@echo "GH: ${GIT_HASH}"
 	@echo "V: ${VERSION}"
@@ -168,3 +173,38 @@ ifeq ($(DRY_RUN), false)
 else
 	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
 endif
+
+HELM_VERSION ?= v3.14.4
+.PHONY: helm
+$(HELM): $(LOCALBIN) ## Download helm locally if necessary.
+ifeq (, $(shell command -v helm 2> /dev/null))
+	curl -L https://get.helm.sh/helm-$(HELM_VERSION)-$(OS)-$(ARCH).tar.gz | tar xz; \
+	mv $(OS)-$(ARCH)/helm $(OUTPUT_DIR)/helm-$(OS)-$(ARCH); \
+	chmod +x $(OUTPUT_DIR)/helm-$(OS)-$(ARCH); \
+	rm -rf ./$(OS)-$(ARCH)/; \
+	HELM=$(OUTPUT_DIR)/helm-$(OS)-$(ARCH)
+else
+	HELM=$(shell command -v helm 2> /dev/null)
+endif	
+
+
+HELMIFY ?= $(LOCALBIN)/helmify
+
+
+.PHONY: helmify
+helmify: export DRY_RUN=true
+helmify: $(HELMIFY) ## Download helmify locally if necessary.
+$(HELMIFY): $(LOCALBIN)
+	test -s $(LOCALBIN)/helmify || GOBIN=$(LOCALBIN) go install github.com/arttor/helmify/cmd/helmify@latest
+   
+.PHONY: helm-build
+helm-build: helm helmify manifests kustomize
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | $(HELMIFY) charts/$(APP)
+
+.PHONY: helm-package
+helm-package: helm manifests
+	$(HELM) package --version $(CHART_VERSION) charts/$(APP)/
+	mkdir -p charts && mv cloudbank-$(APP)-*.tgz charts
+	$(HELM) repo index --url https://cloudbank.helidon.io/charts/cloudbank/$(APP) charts
+	mv charts/$(APP)/index.yaml index.yaml
+

@@ -49,6 +49,7 @@ ADB_WALLET_SECRET_NAME=cloudbankdb-wallet-secret
 
 KOPTIONS=--load-restrictor LoadRestrictionsNone
 
+APP ?= dboperator
 # ##################
 #  #############
 # Actions
@@ -211,3 +212,15 @@ adb/bind/principal: adb/bind adb/secrets adb/wallet .oci-no-api
 
 ## clean: Delete OVERLAY files and directory
 # Note: clean target defined in common.mk 
+
+## helm/build: Deploy customer Module
+.PHONY: helm/build
+helm/build: 
+	@echo "===========> Generating helm chart.."
+	$(MAKE) DRY_RUN=true helm-build 
+
+.PHONY: helm/release
+helm/release: export CHART_VERSION=0.0.1
+	
+helm/release: helm-package
+	@echo "===========> Chart Details updated..."
