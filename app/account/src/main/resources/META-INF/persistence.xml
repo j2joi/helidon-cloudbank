@@ -6,7 +6,7 @@
 
     <persistence-unit name="account" transaction-type="JTA">
         <jta-data-source>cloudbank</jta-data-source>
-        <class>helidon.cloudbank.account.Account</class>
+        <class>helidon.cloudbank.account.model.Account</class>
         <properties>
             <property name="eclipselink.deploy-on-startup" value="true"/>
             <property name="eclipselink.jdbc.native-sql" value="true"/>
@@ -21,7 +21,7 @@
     </persistence-unit>
     <persistence-unit name="journal" transaction-type="JTA">
         <jta-data-source>cloudbank</jta-data-source>
-        <class>helidon.cloudbank.journal.Journal</class>
+        <class>helidon.cloudbank.account.model.Journal</class>
         <properties>
             <property name="eclipselink.deploy-on-startup" value="true"/>
             <property name="eclipselink.jdbc.native-sql" value="true"/>

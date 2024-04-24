@@ -1,10 +1,15 @@
-package helidon.cloudbank.withdraw;
+package helidon.cloudbank.account.rest;
 
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Optional;
 import java.util.logging.Logger;
 
+import helidon.cloudbank.account.mapper.JournalMapper;
+import helidon.cloudbank.account.svc.AccountService;
+import helidon.cloudbank.account.svc.JournalService;
+import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.JournalDto;
 import org.eclipse.microprofile.lra.annotation.AfterLRA;
 import org.eclipse.microprofile.lra.annotation.Compensate;
 import org.eclipse.microprofile.lra.annotation.Complete;
@@ -14,9 +19,7 @@ import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
 
-import helidon.cloudbank.account.Account;
-import helidon.cloudbank.account.AccountTransferDAO;
-import helidon.cloudbank.journal.Journal;
+import helidon.cloudbank.account.model.Journal;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -35,11 +38,14 @@ public class WithdrawResource {
     public static final String WITHDRAW = "WITHDRAW";
     private static final Logger logger = Logger.getLogger(WithdrawResource.class.getName());
 
-    private final AccountTransferDAO dao;
+    private final AccountService acctsvc;
+    private final JournalService jrnlsvc;
 
     @Inject
-    public WithdrawResource(AccountTransferDAO dao) {
-        this.dao = dao;
+    public WithdrawResource(AccountService acctsvc, JournalService jrnlsvc) {
+
+        this.acctsvc = acctsvc;
+        this.jrnlsvc = jrnlsvc;
     }
 
     /**
@@ -60,43 +66,50 @@ public class WithdrawResource {
         String slraId = lraId.get().toString();
         logger.info(String.format("Action %s: Withdrawing $%s from %s", slraId, withdrawAmount, accountId));
 
-        Optional<Account> account = dao.getAccountForAccountId(accountId);
+        Optional<AccountDto> account = acctsvc.getAccountForAccountId(accountId);
         if (account.isEmpty()) {
             logger.info(String.format("Withdraw failed: Account %s does not exist.", accountId));
-            dao.saveAndFlushJournal(
+            JournalDto jrnlDto = JournalMapper.INSTANCE.journalToJournalDto(
                     new Journal(
-                            WITHDRAW,
-                            accountId,
-                            0,
-                            slraId,
-                            AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
+                        WITHDRAW,
+                        accountId,
+                        0,
+                        slraId,
+                        JournalService.getStatusString(ParticipantStatus.Active)));
+            jrnlsvc.save(jrnlDto);
             return Response.ok("Withdraw failed: account does not exist").build();
         }
 
         if (account.get().getAccountBalance().compareTo(withdrawAmount) < 0) {
             logger.info(String.format("Insufficient funds in account %s.", accountId));
-            dao.saveAndFlushJournal(
+            JournalDto jrnlDto = JournalMapper.INSTANCE.journalToJournalDto(
                     new Journal(
                             WITHDRAW,
                             accountId,
                             0,
                             slraId,
-                            AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
+                            JournalService.getStatusString(ParticipantStatus.Active)));
+            jrnlsvc.save(jrnlDto);
             return Response.ok("withdraw failed: insufficient funds").build();
         }
-        logger.info(String.format("Origin account current balance: %s, new balance:", account.get().getAccountBalance(), (account.get().getAccountBalance().subtract(withdrawAmount))));
+        logger.info(String.format("Origin account current balance: %s, new balance: %s",
+                account.get().getAccountBalance(),
+                (account.get().getAccountBalance().subtract(withdrawAmount))));
 
-        account.get().setAccountBalance(account.get().getAccountBalance().subtract(withdrawAmount));
+        account.get()
+                .setAccountBalance(
+                        account.get().getAccountBalance().subtract(withdrawAmount));
 
-        dao.saveAccount(account.get());
+        acctsvc.saveAccount(account.get());
 
-        dao.saveAndFlushJournal(
-                new Journal(
+        jrnlsvc.saveAndFlush(
+                JournalMapper.INSTANCE.journalToJournalDto(
+                    new Journal(
                         WITHDRAW,
                         accountId,
                         withdrawAmount.longValue(),
                         slraId,
-                        AccountTransferDAO.getStatusString(ParticipantStatus.Active)));
+                        JournalService.getStatusString(ParticipantStatus.Active))));
         return Response.ok("withdraw succeeded").build();
     }
 
@@ -114,10 +127,10 @@ public class WithdrawResource {
 
         logger.info(String.format("Withdraw complete called for LRA %s", lraId));
 
-        Journal journal = dao.getJournalForLRAid(lraId, WITHDRAW);
-        journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Completed));
+        JournalDto journal = jrnlsvc.getJournalForLRAid(lraId, WITHDRAW);
+        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Completed));
 
-        dao.saveJournal(journal);
+        jrnlsvc.save(journal);
         return Response.ok(ParticipantStatus.Completed.name()).build();
     }
 
@@ -137,26 +150,27 @@ public class WithdrawResource {
 
         logger.info(String.format("Account withdraw compensate() called for LRA: %s", lraId.get().toString()));
 
-        Journal journal = dao.getJournalForLRAid(lraId.get().toString(), WITHDRAW);
-        journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Compensating));
+        JournalDto journal = jrnlsvc.getJournalForLRAid(lraId.get().toString(), WITHDRAW);
+        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Compensating));
 
-        Optional<Account> account = dao.getAccountForAccountId(journal.getAccountId());
-        if (!account.isEmpty()) {
+        Optional<AccountDto> account = acctsvc.getAccountForAccountId(journal.getAccountId());
+        if (account.isPresent()) {
 
-            account.get().setAccountBalance(account.get().getAccountBalance().add(BigDecimal.valueOf(journal.getJournalAmount())));
+            account.get().setAccountBalance(
+                    account.get().getAccountBalance().add(journal.getJournalAmount()));
 
-            dao.saveAccount(account.get());
+            acctsvc.saveAccount(account.get());
         }
-        journal.setLraState(AccountTransferDAO.getStatusString(ParticipantStatus.Compensated));
+        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Compensated));
 
-        dao.saveJournal(journal);
+        jrnlsvc.save(journal);
         return Response.ok(ParticipantStatus.Compensated.name()).build();
     }
 
     public Response status(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId,
             @HeaderParam(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
 
-        return dao.status(lraId, WITHDRAW);
+        return Response.ok(jrnlsvc.status(lraId, WITHDRAW)).build();
     }
 
     /**
@@ -175,7 +189,7 @@ public class WithdrawResource {
             String status) throws Exception {
         logger.info(String.format("After LRA Called: %s", lraId));
 
-        dao.afterLRA(lraId, status, WITHDRAW);
+        jrnlsvc.afterLRA(lraId, status, WITHDRAW);
         return Response.ok("").build();
     }
 
