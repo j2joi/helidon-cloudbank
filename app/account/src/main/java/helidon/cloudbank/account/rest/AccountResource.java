@@ -1,12 +1,17 @@
-package helidon.cloudbank.account;
+package helidon.cloudbank.account.rest;
 
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import helidon.cloudbank.journal.Journal;
-import helidon.cloudbank.journal.JournalService;
+import helidon.cloudbank.account.mapper.AccountMapper;
+import helidon.cloudbank.account.svc.AccountService;
+import helidon.cloudbank.account.model.Journal;
+import helidon.cloudbank.account.svc.JournalService;
+import helidon.cloudbank.account.model.Account;
+import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.JournalDto;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
@@ -26,32 +31,34 @@ public class AccountResource {
 
     private final AccountService acctService;
     private final JournalService jrnlService;
+    private final AccountMapper acctMapper;
 
     @Inject
-    public AccountResource(AccountService acctService, JournalService jrnlService) {
+    public AccountResource(AccountService acctService, JournalService jrnlService, AccountMapper acctMapper) {
 
         this.acctService = acctService;
         this.jrnlService = jrnlService;
+        this.acctMapper = acctMapper;
     }
 
     @GET
     @Path("/accounts")
-    public List<Account> getAllAccounts() {
+    public List<AccountDto> getAllAccounts() {
         return acctService.findAll();
     }
 
     /**
      * Create an account.
      *
-     * @param account Account object
+     * @param accountDto AccountDto object
      * @param uriInfo
      * @return Http Status Code
      */
     @POST
     @Path("/account")
-    public Response createAccount(Account account, @Context UriInfo uriInfo) {
+    public Response createAccount(AccountDto acctDto, @Context UriInfo uriInfo) {
+        AccountDto newAccount = acctService.saveAndFlush(acctDto);
         try {
-            Account newAccount = acctService.saveAndFlush(account);
 
             URI location = ClientBuilder
                     .newClient()
@@ -62,7 +69,7 @@ public class AccountResource {
             return Response.created(location).build();
         } catch (Exception e) {
             return Response.ok(
-                    account,
+                    newAccount,
                     Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
 
@@ -78,10 +85,10 @@ public class AccountResource {
     @GET
     @Path("/account/{accountId}")
     public Response getAccountById(@PathParam("accountId") long accountId) {
-        Optional<Account> accountData = acctService.findByAccountId(accountId);
+        Optional<AccountDto> accountData = acctService.findAccountById(accountId);
         try {
             return accountData.map(account -> Response.ok(
-                    account,
+                    AccountMapper.INSTANCE.toAccount(account),
                     Response.Status.OK.getReasonPhrase())
                     .build())
                     .orElseGet(() -> Response.ok()
@@ -105,7 +112,7 @@ public class AccountResource {
     @Path("/account/getAccounts/{customerId}")
     public Response getAccountsByCustomerId(@PathParam("customerId") String customerId) {
         try {
-            List<Account> accountData = new ArrayList<>();
+            List<AccountDto> accountData = new ArrayList<>();
             accountData.addAll(acctService.findByAccountCustomerId(customerId));
             if (accountData.isEmpty()) {
                 return Response.status(Response.Status.NO_CONTENT).build();
@@ -151,8 +158,7 @@ public class AccountResource {
     @Path("/account/{accountId}/transactions")
     public Response getTransactions(@PathParam("accountId") long accountId) {
         try {
-            List<Journal> transactions = new ArrayList<>();
-            transactions.addAll(jrnlService.findByAccountId(accountId));
+            List<JournalDto> transactions = new ArrayList<>(jrnlService.findJournalByAccountId(accountId));
             if (transactions.isEmpty()) {
                 return Response.status(Response.Status.NO_CONTENT).build();
             }
@@ -172,9 +178,9 @@ public class AccountResource {
      */
     @POST
     @Path("/account/journal")
-    public Response postSimpleJournalEntry(Journal journalEntry) {
+    public Response postSimpleJournalEntry(JournalDto journalEntry) {
         try {
-            Journal newJournalEntry = jrnlService.saveAndFlush(journalEntry);
+            JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
             return Response.ok(newJournalEntry, Response.Status.CREATED.getReasonPhrase()).build();
         } catch (Exception e) {
             return Response.ok(null,
@@ -191,7 +197,7 @@ public class AccountResource {
      */
     @GET
     @Path("/account/{accountId}/journal")
-    public List<Journal> getJournalEntriesForAccount(@PathParam("accountId") long accountId) {
+    public List<JournalDto> getJournalEntriesForAccount(@PathParam("accountId") long accountId) {
         return jrnlService.findJournalByAccountId(accountId);
     }
 
@@ -205,9 +211,9 @@ public class AccountResource {
     @Path("/account/journal/{journalId}/clear")
     public Response clearJournalEntry(@PathParam("journalId") long journalId) {
         try {
-            Optional<Journal> data = jrnlService.findById(journalId);
+            Optional<JournalDto> data = jrnlService.findJournalById(journalId);
             if (data.isPresent()) {
-                Journal newJournalEntry = data.get();
+                JournalDto newJournalEntry = data.get();
                 newJournalEntry.setJournalType(Journal.DEPOSIT);
                 jrnlService.saveAndFlush(newJournalEntry);
                 return Response.ok(newJournalEntry,
