@@ -1,0 +1,6 @@
+type: OCI
+config:
+  provider: "instance-principal"
+  bucket: ${bucket_name}
+  compartment_ocid: ${compartment}
+  region: ${region}

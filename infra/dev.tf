@@ -52,12 +52,14 @@ module "dev" {
   }
 
   # bastion host
-  create_bastion        = false
+  # create bastion host if deployment model is evaluation
+  create_bastion        = alltrue([lookup(lookup(var.clusters, "hub"), "enabled"), var.deployment_model == "production"]) ? false : true
   bastion_allowed_cidrs = ["0.0.0.0/0"]
   bastion_upgrade       = false
 
   # operator host
-  create_operator            = false
+  # create operator host if deployment model is evaluation
+  create_operator            = alltrue([lookup(lookup(var.clusters, "hub"), "enabled"), var.deployment_model == "production"]) ? false : true
   operator_upgrade           = false
   create_iam_resources       = true
   create_iam_operator_policy = "always"
@@ -65,7 +67,7 @@ module "dev" {
 
   # oke cluster options
   cluster_name                = "dev"
-  cluster_type                = var.cluster_type
+  cluster_type                = lookup(lookup(var.clusters, "dev"), "cluster_type", var.cluster_type)
   cni_type                    = var.preferred_cni
   control_plane_is_public     = var.oke_control_plane == "public"
   control_plane_allowed_cidrs = [local.anywhere]
@@ -73,18 +75,37 @@ module "dev" {
   pods_cidr                   = lookup(lookup(var.clusters, "dev"), "pods")
   services_cidr               = lookup(lookup(var.clusters, "dev"), "services")
 
-
   # node pools
   kubeproxy_mode   = "iptables"
   worker_pool_mode = "node-pool"
   worker_pools = {
-    cloudbank-1 = {
-      description      = "node pool to run Tekton"
+    nodepool-platform-1 = {
+      description      = "node pool used to deploy platform components e.g. ora-operator, Thanos"
       shape            = "VM.Standard.E4.Flex",
       ocpus            = 2,
       memory           = 64,
-      size             = 3,
+      size             = 1,
       boot_volume_size = 150,
+      # used for dynamic group membership when using instance_principal
+      defined_tags = {
+        "dev.role" = "platform"
+      },
+      # used for node selection
+      node_labels = {
+        ora-operator = "enabled"
+        thanos       = "enabled"
+      }
+    }
+    nodepool-helidon = {
+      description      = "node pool to run Helidon"
+      shape            = "VM.Standard.E4.Flex",
+      ocpus            = 2,
+      memory           = 64,
+      size             = 1,
+      boot_volume_size = 150,
+      node_labels = {
+        "app" = "cloudbank"
+      }
     }
   }
   worker_cloud_init = local.worker_cloud_init
@@ -112,4 +133,55 @@ module "dev" {
     oci      = oci.dev
     oci.home = oci.home
   }
+}
+
+locals {
+  dev_state_id           = module.dev[0].state_id
+  dev_instance_principal = format("dev-%v", local.dev_state_id)
+
+  # dynamic group membership
+  dev_dynamic_group_rule = format("ALL {tag.%v.role='platform'}", lookup(var.tag_namespace, "dev", "dev"))
+
+  dev_policy_oci_db    = ["Allow dynamic-group %v to manage autonomous-database-family in compartment id %v"]
+  dev_policy_oci_vault = ["Allow dynamic-group %v to manage secret-family in compartment id %v"]
+
+  dev_combined_policies = flatten([local.policy_oci_capi, local.dev_policy_oci_db, local.dev_policy_oci_vault])
+
+  dev_control_plane_policy_statements = tolist([
+    for s in local.dev_combined_policies : formatlist(s, oci_identity_dynamic_group.dev_dg.name, var.compartment_id)
+  ])
+}
+
+resource "oci_identity_dynamic_group" "dev_dg" {
+  provider       = oci.home
+  compartment_id = var.tenancy_id # dynamic groups exist in root compartment (tenancy)
+  description    = format("Dynamic group for dev control plane node pool for OKE Terraform state %v", local.dev_state_id)
+  matching_rule  = local.dev_dynamic_group_rule
+  name           = local.dev_instance_principal
+  defined_tags   = { "dev.role" = "platform" }
+  lifecycle {
+    ignore_changes = [defined_tags, freeform_tags]
+  }
+}
+
+resource "oci_identity_policy" "dev_dg" {
+  provider       = oci.home
+  compartment_id = var.compartment_id
+  description    = format("Dynamic group for dev control plane node pool for OKE Terraform state %v", local.dev_state_id)
+  name           = local.dev_instance_principal
+  statements     = flatten(local.dev_control_plane_policy_statements)
+  defined_tags   = { "dev.role" = "platform" }
+  lifecycle {
+    ignore_changes = [defined_tags, freeform_tags]
+  }
+}
+
+resource "oci_objectstorage_bucket" "dev_cloudbank" {
+  compartment_id = var.compartment_id
+  name           = format("dev-cloudbank-%v", local.dev_state_id)
+  namespace      = var.object_namespace
+
+  provider = oci.dev
+
+  count = lookup(lookup(var.clusters, "dev"), "enabled") ? 1 : 0
 }

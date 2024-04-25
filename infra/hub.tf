@@ -6,7 +6,7 @@ module "hub" {
   source  = "oracle-terraform-modules/oke/oci"
   version = "5.1.1"
 
-  count = lookup(lookup(var.clusters, "hub"), "enabled") ? 1 : 0
+  count = alltrue([lookup(lookup(var.clusters, "hub"), "enabled"), var.deployment_model == "production"]) ? 1 : 0
 
   home_region = var.home_region
   region      = lookup(local.regions, lookup(lookup(var.clusters, "hub"), "region"))
@@ -67,14 +67,13 @@ module "hub" {
 
   # oke cluster options
   cluster_name                = "hub"
-  cluster_type                = var.cluster_type
+  cluster_type                = lookup(lookup(var.clusters, "hub"), "cluster_type", var.cluster_type)
   cni_type                    = var.preferred_cni
   control_plane_is_public     = var.oke_control_plane == "public"
   control_plane_allowed_cidrs = [local.anywhere]
   kubernetes_version          = var.kubernetes_version
   pods_cidr                   = lookup(lookup(var.clusters, "hub"), "pods")
   services_cidr               = lookup(lookup(var.clusters, "hub"), "services")
-
 
   # node pools
   allow_worker_ssh_access = true
@@ -88,11 +87,15 @@ module "hub" {
       memory           = 64,
       size             = 2,
       boot_volume_size = 150,
-      defined_tags     = { "hub.role" = "cp" },
+      # used for dynamic group membership when using instance_principal      
+      defined_tags = {
+        "hub.role" = "cp"
+      },
+      # used for node selection
       node_labels = {
-        "argocd"       = "true",
-        "clusterapi"   = "true",
-        "ora-operator" = "true"
+        argocd       = "enabled"
+        clusterapi   = "enabled"
+        ora-operator = "enabled"
       }
     }
     # force all pods to cp node pools so we can create a dynamic group for @j2joi. 
@@ -107,7 +110,7 @@ module "hub" {
     #   boot_volume_size = 150,
     #   defined_tags     = { "hub.role" = "monitoring" },
     #   node_labels = {
-    #     "app" = "thanos",
+    #     thanos = "enabled",
     #   }
     # }
   }
@@ -141,11 +144,11 @@ module "hub" {
 
 locals {
   hub_state_id           = module.hub[0].state_id
-  hub_control_plane_name = format("hub-controlplane-%v", local.hub_state_id)
+  hub_instance_principal = format("hub-%v", local.hub_state_id)
 
   # dynamic group membership
-  cp_dynamic_group_rule = format("ALL {tag.%v.role='cp'}", lookup(var.hub_control_plane,"namespace","cp"))
-  
+  hub_dynamic_rule = format("ALL {tag.%v.role='cp'}", lookup(var.tag_namespace, "hub", "cp"))
+
   # policies for control plane node pool dynamic group
   policy_oci_capi = [
     "Allow dynamic-group %v to manage cluster-node-pools in compartment id %v",
@@ -160,40 +163,50 @@ locals {
     "Allow dynamic-group %v to manage cluster-family in compartment id %v"
   ]
 
-  policy_oci_db    = ["Allow dynamic-group %v to manage autonomous-database-family in compartment id %v"]
-  policy_oci_vault = ["Allow dynamic-group %v to manage secret-family in compartment id %v"]
+  hub_policy_oci_db    = ["Allow dynamic-group %v to manage autonomous-database-family in compartment id %v"]
+  hub_policy_oci_vault = ["Allow dynamic-group %v to manage secret-family in compartment id %v"]
 
-  combined_policies = flatten([local.policy_oci_capi, local.policy_oci_db,local.policy_oci_vault])
+  hub_combined_policies = flatten([local.policy_oci_capi, local.hub_policy_oci_db, local.hub_policy_oci_vault])
 
-  control_plane_policy_statements = tolist([
-    for s in local.combined_policies: formatlist(s,oci_identity_dynamic_group.hub_cp.name,var.compartment_id)
+  hub_control_plane_policy_statements = tolist([
+    for s in local.hub_combined_policies : formatlist(s, oci_identity_dynamic_group.hub_dg.name, var.compartment_id)
   ])
 }
 
-resource "oci_identity_dynamic_group" "hub_cp" {
+resource "oci_identity_dynamic_group" "hub_dg" {
   provider       = oci.home
   compartment_id = var.tenancy_id # dynamic groups exist in root compartment (tenancy)
-  description    = format("Dynamic group for hub control plane node pool for OKE Terraform state %v", local.hub_state_id)
-  matching_rule  = local.cp_dynamic_group_rule
-  name           = local.hub_control_plane_name
+  description    = format("Dynamic group for hub node pools for OKE Terraform state %v", local.hub_state_id)
+  matching_rule  = local.hub_dynamic_rule
+  name           = local.hub_instance_principal
   defined_tags   = { "hub.role" = "cp" }
   lifecycle {
     ignore_changes = [defined_tags, freeform_tags]
   }
 }
 
-resource "oci_identity_policy" "hub_cp" {
+resource "oci_identity_policy" "hub_dg" {
   provider       = oci.home
   compartment_id = var.compartment_id
-  description    = format("Dynamic group for hub control plane node pool for OKE Terraform state %v", local.hub_state_id)
-  name           = local.hub_control_plane_name
-  statements     = flatten(local.control_plane_policy_statements)
+  description    = format("Dynamic group for hub node pools for OKE Terraform state %v", local.hub_state_id)
+  name           = local.hub_instance_principal
+  statements     = flatten(local.hub_control_plane_policy_statements)
   defined_tags   = { "hub.role" = "cp" }
   lifecycle {
     ignore_changes = [defined_tags, freeform_tags]
   }
+}
+
+resource "oci_objectstorage_bucket" "hub_cloudbank" {
+  compartment_id = var.compartment_id
+  name           = format("hub-cloudbank-%v", local.dev_state_id)
+  namespace      = var.object_namespace
+
+  provider = oci.hub
+
+  count = lookup(lookup(var.clusters, "hub"), "enabled") ? 1 : 0
 }
 
 output "hub_dynamic_group_name" {
-  value = oci_identity_dynamic_group.hub_cp.name
+  value = oci_identity_dynamic_group.hub_dg.name
 }

@@ -1,7 +1,7 @@
 # Copyright (c) 2024 Oracle Corporation and/or its affiliates.
 # Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl
 
-
+# common locals
 locals {
 
   all_ports = -1
@@ -18,9 +18,9 @@ locals {
   rule_type_cidr    = "CIDR_BLOCK"
   rule_type_service = "SERVICE_CIDR_BLOCK"
 
-  hub_bastion_ip = one(element([module.hub[*].bastion_public_ip],0))
+  bastion_ip = alltrue([lookup(lookup(var.clusters, "hub"), "enabled"), var.deployment_model == "production"]) ? one(element([module.hub[*].bastion_public_ip], 0)) : one(element([module.dev[*].bastion_public_ip], 0))
 
-  hub_operator_ip = one(element([module.hub[*].operator_private_ip],0))
+  operator_ip = alltrue([lookup(lookup(var.clusters, "hub"), "enabled"), var.deployment_model == "production"]) ? one(element([module.hub[*].operator_private_ip], 0)) : one(element([module.dev[*].operator_private_ip], 0))
 
   public_lb_allowed_ports = [80, 443]
 
@@ -97,5 +97,5 @@ locals {
     EOT
       content_type = "text/cloud-config",
     }
-  ]  
+  ]
 }

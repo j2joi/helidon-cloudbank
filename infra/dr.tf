@@ -65,7 +65,7 @@ module "dr" {
 
   # oke cluster options
   cluster_name                = "dr"
-  cluster_type                = var.cluster_type
+  cluster_type                = lookup(lookup(var.clusters, "dr"), "cluster_type", var.cluster_type)
   cni_type                    = var.preferred_cni
   control_plane_is_public     = var.oke_control_plane == "public"
   control_plane_allowed_cidrs = [local.anywhere]
@@ -113,4 +113,14 @@ module "dr" {
     oci      = oci.dr
     oci.home = oci.home
   }
+}
+
+resource "oci_objectstorage_bucket" "dr_cloudbank" {
+  compartment_id = var.compartment_id
+  name           = "${local.hub_state_id}-cloudbank-dr"
+  namespace      = var.object_namespace
+
+  provider = oci.dr
+
+  count = lookup(lookup(var.clusters, "dr"), "enabled") ? 1 : 0
 }

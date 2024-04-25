@@ -5,3 +5,11 @@ output "ssh_to_operator" {
   description = "convenient command to ssh to the Admin operator host"
   value       = one(element([module.hub[*].ssh_to_operator],0))
 }
+
+output "monitoring_buckets" {
+  description = "bucket names"
+  value       = {
+    hub = oci_objectstorage_bucket.hub_cloudbank[0].name,
+    dev = oci_objectstorage_bucket.dev_cloudbank[0].name,    
+  }
+}
