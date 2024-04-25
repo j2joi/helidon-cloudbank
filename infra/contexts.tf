@@ -5,13 +5,13 @@ resource "null_resource" "tools" {
   depends_on = [module.hub]
 
   connection {
-    host        = local.hub_operator_ip
+    host        = local.operator_ip
     private_key = file(var.ssh_private_key_path)
     timeout     = "40m"
     type        = "ssh"
     user        = "opc"
 
-    bastion_host        = local.hub_bastion_ip
+    bastion_host        = local.bastion_ip
     bastion_user        = "opc"
     bastion_private_key = file(var.ssh_private_key_path)
   }
@@ -40,13 +40,13 @@ resource "null_resource" "set_contexts" {
   depends_on = [ module.hub ]
   for_each   = local.all_cluster_ids
   connection {
-    host        = local.hub_operator_ip
+    host        = local.operator_ip
     private_key = file(var.ssh_private_key_path)
     timeout     = "40m"
     type        = "ssh"
     user        = "opc"
 
-    bastion_host        = local.hub_bastion_ip
+    bastion_host        = local.bastion_ip
     bastion_user        = "opc"
     bastion_private_key = file(var.ssh_private_key_path)
   }

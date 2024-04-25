@@ -39,12 +39,15 @@ nodepools = {
   }
 }
 
-worker_cloud_init = [
-  {
-    content      = "./cloudinit.sh"
-    content_type = "text/x-shellscript",
-  }
-]
+deployment_model = "production"
+
+kubernetes_version = "v1.28.2"
+
+oke_control_plane = "public"
+
+object_namespace = ""
+
+enable_monitoring = true
 
 //////////////////////// 
 // Integration OCI Vault

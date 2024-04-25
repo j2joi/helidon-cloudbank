@@ -51,32 +51,42 @@ variable "ssh_public_key_path" {
 
 # clusters
 
-variable "clusters" {
-  description = "A map of cidrs for vcns, pods and services for each region"
-  type        = map(any)
-  default = {
-    hub  = { region = "ashburn", vcn = "10.1.0.0/16", pods = "10.201.0.0/16", services = "10.101.0.0/16", enabled = true }
-    dev  = { region = "chicago", vcn = "10.2.0.0/16", pods = "10.202.0.0/16", services = "10.102.0.0/16", enabled = false }
-    prod = { region = "sanjose", vcn = "10.3.0.0/16", pods = "10.203.0.0/16", services = "10.103.0.0/16", enabled = false }
-    dr   = { region = "phoenix", vcn = "10.4.0.0/16", pods = "10.204.0.0/16", services = "10.104.0.0/16", enabled = false }
-  }
-}
-
-variable "kubernetes_version" {
-  default     = "v1.27.2"
-  description = "The version of Kubernetes to use."
-  type        = string
-}
-
 variable "cluster_type" {
-  default     = "basic"
-  description = "Whether to use basic or enhanced OKE clusters"
+  description = "Default cluster type for all clusters. Used if cluster_type is not specified for each. Set to basic for users who just want to try."
   type        = string
+  default     = "basic"
 
   validation {
     condition     = contains(["basic", "enhanced"], lower(var.cluster_type))
     error_message = "Accepted values are 'basic' or 'enhanced'."
   }
+}
+
+variable "clusters" {
+  description = "A map of cidrs for vcns, pods and services for each region"
+  type        = map(any)
+  default = {
+    hub  = { region = "ashburn", vcn = "10.1.0.0/16", pods = "10.201.0.0/16", services = "10.101.0.0/16", enabled = true, cluster_type = "enhanced" }
+    dev  = { region = "chicago", vcn = "10.2.0.0/16", pods = "10.202.0.0/16", services = "10.102.0.0/16", enabled = false, cluster_type = "enhanced" }
+    prod = { region = "sanjose", vcn = "10.3.0.0/16", pods = "10.203.0.0/16", services = "10.103.0.0/16", enabled = false, cluster_type = "enhanced" }
+    dr   = { region = "phoenix", vcn = "10.4.0.0/16", pods = "10.204.0.0/16", services = "10.104.0.0/16", enabled = false, cluster_type = "enhanced" }
+  }
+}
+
+variable "deployment_model" {
+  description = "Whether using for production clusters or evaluation only. When in evaluation mode, only the dev cluster will be created. Evaluation mode is useful for labs."
+  type        = string
+  default     = "production"
+  validation {
+    condition     = contains(["production", "evaluation"], lower(var.deployment_model))
+    error_message = "Accepted values are 'production' or 'evaluation'."
+  }
+}
+
+variable "kubernetes_version" {
+  default     = "v1.28.2"
+  description = "The version of Kubernetes to use."
+  type        = string
 }
 
 variable "oke_control_plane" {
@@ -122,11 +132,28 @@ variable "istio_version" {
   type        = string
 }
 
-# hub
-variable "hub_control_plane" {
-  description = "OCI tag namespace for hub cluster. Used to determine dynamic group membership to allow cluster api operator to manage OCI resources"
-  type        = map
-  default     = {
-    namespace = "hub"
+# namespaces
+variable "tag_namespace" {
+  description = "OCI tag namespace. Used to determine dynamic group memberships to allow pods to access OCI resources"
+  type        = map(any)
+  default = {
+    hub  = "hub"
+    dev  = "dev"
+    prod = "prod"
+    dr   = "dr"
   }
+}
+
+variable "object_namespace" {
+  description = "Object Storage namespace"
+  type        = string
+  sensitive   = true
+}
+
+# monitoring
+
+variable "enable_monitoring" {
+  description = "Whether to enable monitoring"
+  type        = bool
+  default     = false
 }

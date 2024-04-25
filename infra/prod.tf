@@ -65,7 +65,7 @@ module "prod" {
 
   # oke cluster options
   cluster_name                = "prod"
-  cluster_type                = var.cluster_type
+  cluster_type                = lookup(lookup(var.clusters, "prod"), "cluster_type", var.cluster_type)
   cni_type                    = var.preferred_cni
   control_plane_is_public     = var.oke_control_plane == "public"
   control_plane_allowed_cidrs = [local.anywhere]
@@ -113,4 +113,14 @@ module "prod" {
     oci      = oci.prod
     oci.home = oci.home
   }
+}
+
+resource "oci_objectstorage_bucket" "prod_cloudbank" {
+  compartment_id = var.compartment_id
+  name           = "${local.hub_state_id}-cloudbank-prod"
+  namespace      = var.object_namespace
+
+  provider = oci.prod
+
+  count = lookup(lookup(var.clusters, "prod"), "enabled") ? 1 : 0
 }

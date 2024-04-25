@@ -1,0 +1,6 @@
+type: OCI
+config:
+  provider: "oke-workload-identity"
+  bucket: ${bucket_name}
+  compartment_ocid: ${compartment}
+  region: ${region}

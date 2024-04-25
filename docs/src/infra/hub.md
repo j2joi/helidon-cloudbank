@@ -1,5 +1,35 @@
 # Hub
 
+## Create the Hub cluster
+
+The Hub cluster is from where you will be handling both the deployment and monitoring. You can use Terraform to create the Hub cluster.
+
+1. Set the parameters of the Hub cluster in `terraform.tfvars`:
+
+```
+clusters = {
+    hub  = { region = "ashburn", vcn = "10.1.0.0/16", pods = "10.201.0.0/16", services = "10.101.0.0/16", enabled = true }
+    dev  = { region = "ashburn", vcn = "10.2.0.0/16", pods = "10.202.0.0/16", services = "10.102.0.0/16", enabled = false }
+    prod = { region = "sanjose", vcn = "10.3.0.0/16", pods = "10.203.0.0/16", services = "10.103.0.0/16", enabled = false }
+    dr   = { region = "phoenix", vcn = "10.4.0.0/16", pods = "10.204.0.0/16", services = "10.104.0.0/16", enabled = false }
+}
+
+kubernetes_version = "v1.28.2"
+
+cluster_type = "enhanced"
+
+oke_control_plane = "public"
+```
+
+2. Run Terraform apply:
+
+```
+cd infra
+terraform --apply --auto-approve --target=module.hub
+```
+
+This will create an OKE cluster along with the necessary dynamic groups and policies needed to provision other resources.
+
 ## Install Argo CD
 
 1. ssh to the operator host.

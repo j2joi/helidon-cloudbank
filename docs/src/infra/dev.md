@@ -4,12 +4,17 @@ The Dev Environment are where you'll make and test code changes related to the a
 
 ## Database
 
-Helidon Cloud Bank uses a database. In this release, we'll start with the Oracle Database. 
+Helidon Cloud Bank uses a database. In this release, we'll start with the Oracle Autonomous Database. 
 
 ## Using the Oracle Database
 
 ### Creating the Oracle Autonomous Database
-Use either the OCI Console or Terraform to create the Autonomous Database.
+Use any preferred method to create the Autonomous Database for the dev environment:
+- OCI Console
+- Terraform
+- OCI CLI/SDK
+- Oracle Database Operator
+
 
 ### Installing Oracle Database Operator
 The [Oracle Database Operator for Kubernetes (a.k.a. OraOperator)](https://github.com/oracle/oracle-database-operator/tree/main) helps developers, DBAs, DevOps and GitOps teams reduce the time and complexity of deploying and managing Oracle Databases. It eliminates the dependency on a human operator or administrator for the majority of database operations.
