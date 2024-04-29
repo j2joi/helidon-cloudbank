@@ -15,12 +15,12 @@ import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
-import java.util.logging.Logger;
+import java.lang.System.Logger;
 
 @ApplicationScoped
 public class AccountService {
 
-    private static final Logger logger = Logger.getLogger(AccountService.class.getName());
+    private static final Logger logger = System.getLogger(AccountService.class.getName());
     @PersistenceContext(unitName = "account")
     private EntityManager entityManager;
 
@@ -38,9 +38,12 @@ public class AccountService {
     }
 
     public Optional<AccountDto> getAccountForJournal(JournalDto journal) throws Exception {
-        Optional<AccountDto> account = findAccountById(journal.getAccountId());
+        Optional<AccountDto> account = findAccountById(journal.accountId());
         if (account.isEmpty()) {
-            throw new Exception("Invalid accountName:" + journal.getAccountId());
+            logger.log(Logger.Level.ERROR,
+                    String.format("getAccountForJournal account is empty: %d", journal.accountId())
+            );
+            throw new Exception("Invalid accountName:" + journal.accountId());
         }
         return Optional.of(account.get());
     }
@@ -48,13 +51,20 @@ public class AccountService {
     public Optional<AccountDto> getAccountForAccountId(long accountId) {
         Optional<AccountDto> account = findAccountById(accountId);
         if (account.isEmpty()) {
+            logger.log(Logger.Level.ERROR,
+                    String.format("getAccountForAccountId account is empty: %d", accountId)
+            );
             return null;
         }
         return Optional.of(account.get());
     }
 
     public void saveAccount(AccountDto account) {
-        logger.info(String.format("saveAccount: %s, balance: %s", account.getAccountId(),account.getAccountBalance()));
+        logger.log(Logger.Level.INFO,
+                String.format("saveAccount: %s, balance: %s",
+                        account. accountId(),
+                        account.accountBalance())
+        );
         save(account);
     }
 

@@ -1,5 +1,6 @@
 package helidon.cloudbank.account.svc;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,7 +36,7 @@ public class JournalService {
     public JournalDto getJournalForLRAid(String lraId, String journalType) throws Exception {
         JournalDto journal = findJournalByLraIdAndJournalType(lraId, journalType);
         if (journal == null) {
-            save(new Journal("unknown", -1, 0, lraId,
+            save(new Journal("unknown", -1, BigDecimal.ZERO, lraId,
                     getStatusString(ParticipantStatus.FailedToComplete)));
             throw new Exception("Journal entry does not exist for lraId:" + lraId);
         }
@@ -44,7 +45,7 @@ public class JournalService {
 
     public ParticipantStatus status(String lraId, String journalType) throws Exception {
         JournalDto journal = getJournalForLRAid(lraId, journalType);
-        if (getStatusFromString(journal.getLraState()).equals(ParticipantStatus.Compensated)) {
+        if (getStatusFromString(journal.lraState()).equals(ParticipantStatus.Compensated)) {
             return ParticipantStatus.Compensated;
         } else {
             return ParticipantStatus.Completed;
@@ -61,8 +62,9 @@ public class JournalService {
      */
     public void afterLRA(String lraId, String status, String journalType) throws Exception {
         JournalDto journal = getJournalForLRAid(lraId, journalType);
-        journal.setLraState(status);
-        save(journal);
+        Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
+        jrnl.setLraState(status);
+        save(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
     }
 
     /**

@@ -12,6 +12,8 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
+
 @Entity(name = "Journal")
 @Table(name = "JOURNAL")
 @NamedQueries({
@@ -50,7 +52,7 @@ public class Journal {
     private String lraState;
 
     @Column(name = "JOURNAL_AMOUNT")
-    private long journalAmount;
+    private BigDecimal journalAmount;
 
     /**
      * Create Journal Object.
@@ -61,7 +63,7 @@ public class Journal {
      * @param lraId         LRA Id
      * @param lraState      State
      */
-    public Journal(String journalType, long accountId, long journalAmount, String lraId, String lraState) {
+    public Journal(String journalType, long accountId, BigDecimal journalAmount, String lraId, String lraState) {
         this.journalType = journalType;
         this.accountId = accountId;
         this.lraId = lraId;
@@ -105,11 +107,11 @@ public class Journal {
         this.lraState = lraState;
     }
 
-    public long getJournalAmount() {
+    public BigDecimal getJournalAmount() {
         return journalAmount;
     }
 
-    public void setJournalAmount(long journalAmount) {
+    public void setJournalAmount(BigDecimal journalAmount) {
         this.journalAmount = journalAmount;
     }
 
@@ -120,7 +122,7 @@ public class Journal {
      * @param accountId     Account Id
      * @param journalAmount Amount
      */
-    public Journal(String journalType, long accountId, long journalAmount) {
+    public Journal(String journalType, long accountId, BigDecimal journalAmount) {
         this.journalType = journalType;
         this.accountId = accountId;
         this.journalAmount = journalAmount;
