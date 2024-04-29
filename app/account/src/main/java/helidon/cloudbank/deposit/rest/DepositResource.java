@@ -3,10 +3,11 @@ package helidon.cloudbank.deposit.rest;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Optional;
-import java.util.logging.Logger;
+import java.lang.System.Logger;
 
 import helidon.cloudbank.account.mapper.AccountMapper;
 import helidon.cloudbank.account.mapper.JournalMapper;
+import helidon.cloudbank.account.model.Account;
 import helidon.cloudbank.dto.AccountDto;
 import helidon.cloudbank.dto.JournalDto;
 import org.eclipse.microprofile.lra.annotation.AfterLRA;
@@ -43,7 +44,7 @@ public class DepositResource {
 
     private final JournalService jrnlSvc;
     private final AccountService acctSvc;
-    private static final Logger logger = Logger.getLogger(DepositResource.class.getName());
+    private static final Logger logger = System.getLogger(DepositResource.class.getName());
 
     @Inject
     public DepositResource(AccountService acctSvc, JournalService jrnlSvc) {
@@ -64,17 +65,20 @@ public class DepositResource {
         long depositAmount = operation.amount();
         String slraId = lraId.get().toString();
 
-        logger.info(String.format("Action %s: depositing %s into account %s", slraId, depositAmount, accountId));
+        logger.log(Logger.Level.INFO,
+                String.format("Action %s: depositing %s into account %s",
+                        slraId, depositAmount, accountId));
 
         Optional<AccountDto> account = acctSvc.getAccountForAccountId(accountId);
         if (account.isEmpty()) {
-            logger.info(String.format("Withdraw failed: Account %s does not exist.", accountId));
+            logger.log(Logger.Level.INFO,
+                    String.format("Withdraw failed: Account %s does not exist.", accountId));
             jrnlSvc.saveAndFlush(
                     JournalMapper.INSTANCE.journalToJournalDto(
                         new Journal(
                             DEPOSIT,
                             accountId,
-                            0,
+                            BigDecimal.ZERO,
                             slraId,
                             JournalService.getStatusString(ParticipantStatus.Active)
                         )
@@ -87,13 +91,14 @@ public class DepositResource {
                     new Journal(
                         DEPOSIT,
                         accountId,
-                        depositAmount,
+                        BigDecimal.valueOf(depositAmount),
                         slraId,
                         JournalService.getStatusString(ParticipantStatus.Active)
                     )
                 )
         );
-        logger.info(String.format("Journal flushed."));
+        logger.log(Logger.Level.INFO,
+                String.format("Journal flushed."));
         return Response.ok("deposit succeeded").build();
     }
 
@@ -105,24 +110,27 @@ public class DepositResource {
     @Path("/complete")
     @Complete
     public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
-        logger.info(String.format("Action %s: Deposit complete .", lraId));
+        logger.log(Logger.Level.INFO,
+                String.format("Action %s: Deposit complete .", lraId));
 
         // get the journal and account...
         JournalDto journal = jrnlSvc.getJournalForLRAid(lraId, DEPOSIT);
         Optional<AccountDto> account = acctSvc.getAccountForJournal(journal);
 
         // set this LRA participant's status to completing...
-        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Completing));
+
+        Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
+        jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Completing));
 
         // update the account balance and journal entry...
-        account.get()
-                .setAccountBalance(
-                        account.get().getAccountBalance().add((journal.getJournalAmount())));
+        Account acct = AccountMapper.INSTANCE.toAccount(account.get());
+        acct.setAccountBalance(acct.getAccountBalance().add(jrnl.getJournalAmount()));
 
-        acctSvc.saveAccount(account.get());
-        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Completed));
 
-        jrnlSvc.save(journal);
+        acctSvc.saveAccount(AccountMapper.INSTANCE.toAccountDto(acct));
+        jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Completed));
+
+        jrnlSvc.save(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
 
         // set this LRA participant's status to complete...
         return Response.ok(ParticipantStatus.Completed.name()).build();
@@ -136,13 +144,15 @@ public class DepositResource {
     @Compensate
     public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId)
             throws Exception {
-        logger.info(String.format("Action %s: Deposit compensate .", lraId));
+        logger.log(Logger.Level.INFO,
+                String.format("Action %s: Deposit compensate .", lraId));
 
         // Journal journal = AccountTransferDAO.instance().getJournalForLRAid(lraId, DEPOSIT);
         JournalDto journal = jrnlSvc.getJournalForLRAid(lraId, DEPOSIT);
-        journal.setLraState(JournalService.getStatusString(ParticipantStatus.Compensated));
+        Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
+        jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Compensated));
 
-        jrnlSvc.save(journal);
+        jrnlSvc.save(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
         return Response.ok(ParticipantStatus.Compensated.name()).build();
     }
 
@@ -156,7 +166,8 @@ public class DepositResource {
     public Response status(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId,
             @HeaderParam(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
 
-        logger.info(String.format("Action %s: Status check .", lraId));
+        logger.log(Logger.Level.INFO,
+                String.format("Action %s: Status check .", lraId));
         return Response.ok(
                 jrnlSvc.status(lraId, DEPOSIT).name()).
                 build();
@@ -172,7 +183,8 @@ public class DepositResource {
     @AfterLRA
     public Response afterLRA(@HeaderParam(LRA_HTTP_ENDED_CONTEXT_HEADER) String lraId,
             String status) throws Exception {
-        logger.info(String.format("After LRA Called: %s", lraId));
+        logger.log(Logger.Level.INFO,
+                String.format("After LRA Called: %s", lraId));
         jrnlSvc.afterLRA(lraId, status, DEPOSIT);
         return Response.ok("").build();
     }

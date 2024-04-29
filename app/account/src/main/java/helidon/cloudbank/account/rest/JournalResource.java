@@ -14,12 +14,14 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
+import java.lang.System.Logger;
 
 import static helidon.cloudbank.account.mapper.JournalMapper.INSTANCE;
 
 public class JournalResource {
 
     private final JournalService jrnlService;
+    private final Logger logger = System.getLogger(JournalResource.class.getName());
 
     @Inject
     public JournalResource(JournalService jrnlService) {
@@ -36,12 +38,18 @@ public class JournalResource {
     @Path("/account/journal")
     public Response postSimpleJournalEntry(JournalDto journalEntry) {
         try {
+            logger.log(Logger.Level.INFO,
+                    String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()));
             JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
             Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
             return Response.ok(jrnl,
                     Status.CREATED.getReasonPhrase())
                     .build();
         } catch (Exception e) {
+            logger.log(Logger.Level.ERROR,
+                    String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()),
+                    e.getMessage()
+            );
             return Response.ok(null,
                     Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
@@ -70,11 +78,14 @@ public class JournalResource {
     @Path("/account/journal/{journalId}/clear")
     public Response clearJournalEntry(@PathParam("journalId") long journalId) {
         try {
+            logger.log(Logger.Level.INFO,
+                    String.format("Invoking clearJournalEntry - journalId: %d", journalId));
             Optional<JournalDto> data = jrnlService.findJournalById(journalId);
             if (data.isPresent()) {
                 JournalDto newJournalEntry = data.get();
-                newJournalEntry.setJournalType("DEPOSIT");
-                jrnlService.saveAndFlush(newJournalEntry);
+                Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
+                jrnl.setJournalType("DEPOSIT");
+                jrnlService.saveAndFlush(INSTANCE.journalToJournalDto(jrnl));
                 return Response.ok(JournalMapper.INSTANCE.dtoToJournal(newJournalEntry),
                         Status.OK.getReasonPhrase())
                         .build();
@@ -82,6 +93,10 @@ public class JournalResource {
                 return Response.accepted(new Journal()).build();
             }
         } catch (Exception e) {
+            logger.log(Logger.Level.INFO,
+                    String.format("Error invoking clearJournalEntry - journalId: %d", journalId),
+                    e.getMessage()
+            );
             return Response.ok(null,
                     Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
                     .build();
