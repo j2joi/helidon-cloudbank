@@ -20,3 +20,11 @@ namespace: default
 #     fieldPaths:
 #     # - spec.template.spec.volumes.[name=creds].value
 #     - spec.template.spec.volumes.name
+secretGenerator:
+- envs:
+  - username=<username>
+  - password=<password>
+  - url=jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds
+  - className=oracle.jdbc.pool.OracleDataSource
+  name: cloudbank-atp
+  type: Opaque
