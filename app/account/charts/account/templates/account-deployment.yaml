@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "account.fullname" . }}-account
+  name: {{ include "account.fullname" . }}
   labels:
   {{- include "account.labels" . | nindent 4 }}
 spec:
@@ -39,10 +39,7 @@ spec:
             secretKeyRef:
               key: url
               name: {{ include "account.fullname" . }}-cloudbank-atp-dc57m8tct8
-        - name: KUBERNETES_CLUSTER_DOMAIN
-          value: {{ quote .Values.kubernetesClusterDomain }}
-        image: {{ .Values.account.account.image.repository }}:{{ .Values.account.account.image.tag
-          | default .Chart.AppVersion }}
+        image: {{ .Values.account.account.image.repository }}:{{ .Values.account.account.image.tag| default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.account.account.imagePullPolicy }}
         name: account
         ports:
@@ -50,9 +47,9 @@ spec:
         resources: {}
         volumeMounts:
         - mountPath: /opt/creds
-          name: creds
+          name: dbwallet
       restartPolicy: Always
       volumes:
-      - name: creds
+      - name: dbwallet
         secret:
-          secretName: cloudbank-db-wallet
+          secretName: {{ .Values.wallet.secretName }}

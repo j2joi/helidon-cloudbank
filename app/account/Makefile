@@ -142,7 +142,7 @@ helm/install:
 .PHONY: helm/package
 helm/package: | helm
 	$(HELM) package --version $(CHART_VERSION) charts/${APP}
-	mkdir -p charts/releases && mv helidon-cloudbank-${APP}-*.tgz charts/releases
+	mkdir -p charts/releases && mv ${APP}-*.tgz charts/releases
 	$(HELM) repo index --url https://charts.helidon.io/charts charts
 	mv charts/index.yaml charts/${APP}/index.yaml	
 

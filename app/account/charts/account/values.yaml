@@ -15,4 +15,5 @@ cloudbankAtpDc57M8Tct8:
   password: ""
   url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"
   username: ""
-kubernetesClusterDomain: cluster.local
+wallet:
+  secretName: "cloudbank-db-wallet"
