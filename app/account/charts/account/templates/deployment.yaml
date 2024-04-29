@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "account.fullname" . }}-account
+  labels:
+  {{- include "account.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.account.replicas }}
+  selector:
+    matchLabels:
+      app: account
+    {{- include "account.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: account
+        version: v1
+      {{- include "account.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        - name: javax.sql.DataSource.cloudbank.dataSource.user
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: {{ include "account.fullname" . }}-cloudbank-atp-dc57m8tct8
+        - name: javax.sql.DataSource.cloudbank.dataSource.password
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: {{ include "account.fullname" . }}-cloudbank-atp-dc57m8tct8
+        - name: javax.sql.DataSource.cloudbank.dataSourceClassName
+          valueFrom:
+            secretKeyRef:
+              key: className
+              name: {{ include "account.fullname" . }}-cloudbank-atp-dc57m8tct8
+        - name: javax.sql.DataSource.cloudbank.dataSource.url
+          valueFrom:
+            secretKeyRef:
+              key: url
+              name: {{ include "account.fullname" . }}-cloudbank-atp-dc57m8tct8
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.account.account.image.repository }}:{{ .Values.account.account.image.tag
+          | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.account.account.imagePullPolicy }}
+        name: account
+        ports:
+        - containerPort: 8080
+        resources: {}
+        volumeMounts:
+        - mountPath: /opt/creds
+          name: creds
+      restartPolicy: Always
+      volumes:
+      - name: creds
+        secret:
+          secretName: cloudbank-db-wallet

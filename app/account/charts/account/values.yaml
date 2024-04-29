@@ -1,0 +1,18 @@
+account:
+  account:
+    image:
+      repository: cloudbank/account
+      tag: latest
+    imagePullPolicy: Always
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  replicas: 1
+  type: ClusterIP
+cloudbankAtpDc57M8Tct8:
+  className: "oracle.jdbc.pool.OracleDataSource"
+  password: ""
+  url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"
+  username: ""
+kubernetesClusterDomain: cluster.local

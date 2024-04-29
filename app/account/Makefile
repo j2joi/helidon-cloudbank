@@ -15,7 +15,8 @@ CONTAINER_IMG := $(or $(IMG),${NS}/${IMG_NAME})
 REMOTE_IMG := $(or $(OCIR_IMG),${REGISTRY_REPO}/${NAMESPACE}/${CONTAINER_IMG})
 IMG_TAG := $(or $(TAG),${GIT_HASH})
 
-
+APP ?= account
+CHART_VERSION ?= 0.0.1
 #Common Makefiles
 include ../../setup/common.mk
 
@@ -30,11 +31,6 @@ all: build
 help: Makefile
 	@printf "\n\033[1mUsage: make <TARGETS> ...\033[0m\n\n\\033[1mTargets:\\033[0m\n\n"
 	@sed -n 's/^##//p' $< | awk -F':' '{printf "\033[36m%-28s\033[0m %s\n", $$1, $$2}' | sed -e 's/^/ /'
-
-
-.PHONY: manifests
-manifests: #module-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
-	@echo "===========> Generating manifests.. future use option"
 
 ## build/jar: build Jar File
 .PHONY: build/jar 
@@ -107,18 +103,8 @@ db/settings: .init_kustomize $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE) $(OVERLAY_PATH)
 
 
 ## deploy:  Kustomize build and apply 
-deploy: kustomize kubectl
-ifeq ($(DRY_RUN), false)
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl apply -f -
-else
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
-endif
 
 ## undeploy: Undeploy Account Module
-.PHONY: undeploy
-undeploy: ## Undeploy module from the K8s cluster specified in ~/.kube/config. Call with ignore-not-found=true to ignore resource not found errors during deletion.
-	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl delete --ignore-not-found=$(ignore-not-found) -f -
-
 
 
 ## account/release: Update Manifests with released image
@@ -138,3 +124,28 @@ install: account/release deploy
 .PHONY: kustomize version
 version: 
 	$(KUSTOMIZE) version	
+
+
+
+## helm/build: Build kustomize helm chart
+.PHONY: helm/build
+helm/build: account/release helm-build | overlay-home
+	@echo "===========> Generate Helm chart .."
+	
+		
+## helm/install: Install helm chart
+.PHONY: helm/install
+helm/install:
+	@echo "===========> Installing Helm chart .."
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) --enable-helm
+
+.PHONY: helm/package
+helm/package: | helm
+	$(HELM) package --version $(CHART_VERSION) charts/${APP}
+	mkdir -p charts/releases && mv helidon-cloudbank-${APP}-*.tgz charts/releases
+	$(HELM) repo index --url https://charts.helidon.io/charts charts
+	mv charts/index.yaml charts/${APP}/index.yaml	
+
+
+helm/release: helm-package
+	@echo "===========> Chart Details updated..."
