@@ -16,7 +16,7 @@ REMOTE_IMG := $(or $(OCIR_IMG),${REGISTRY_REPO}/${NAMESPACE}/${CONTAINER_IMG})
 IMG_TAG := $(or $(TAG),${GIT_HASH})
 
 APP ?= customer
-
+CHART_VERSION ? = 0.0.1
 #Common Makefiles
 include ../../setup/common.mk
 
@@ -104,25 +104,30 @@ db/settings: .init_kustomize $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE) $(OVERLAY_PATH)
 customer/release: manifests kustomize .init_kustomize db/settings ## Deploy module to the K8s cluster specified in ~/.kube/config.
 	@echo "===========> Deploying CloudBank customer Module with Container Image=${REMOTE_IMG}:${IMG_TAG}"
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image customer=${REMOTE_IMG}:${IMG_TAG}	
-	$(MAKE) deploy
 
-## helm/build: Deploy customer Module
+## helm/build: Build kustomize helm chart
 .PHONY: helm/build
-helm/build: 
-	@echo "===========> Generating helm chart.."
-	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image customer=${CONTAINER_IMG}:${IMG_TAG}
-	$(MAKE) DRY_RUN=true helm-build 
-
-.PHONY: helm/release
-helm/release: export CHART_VERSION=0.0.1
+helm/build: customer/release helm-build | overlay-home
+	@echo "===========> Generate Helm chart .."
 	
+		
+## helm/install: Install helm chart
+.PHONY: helm/install
+helm/install:
+	@echo "===========> Installing Helm chart .."
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) --enable-helm
+
+.PHONY: helm/package
+helm/package: | helm
+	$(HELM) package --version $(CHART_VERSION) charts/${APP}
+	mkdir -p charts/releases && mv ${APP}-*.tgz charts/releases
+	$(HELM) repo index --url https://charts.helidon.io/charts charts
+	mv charts/index.yaml charts/${APP}/index.yaml	
+
+
 helm/release: helm-package
 	@echo "===========> Chart Details updated..."
 
-
-.PHONY: kustomize version
-version: 
-	$(KUSTOMIZE) version	
 
 
 # Defined in Common Makefile.  Do not remove. 

@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  helidon-cloudbank-account:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2024-04-29T18:56:40.409247019Z"
+    description: Helidon Cloudbank Account Application
+    digest: 324833bca56d103975d86e9ffb5120e57677f5c3f3425dbcf0e151a53816b665
+    name: helidon-cloudbank-account
+    type: application
+    urls:
+    - https://charts.helidon.io/charts/releases/helidon-cloudbank-account-0.0.1.tgz
+    version: 0.0.1
+generated: "2024-04-29T18:56:40.408849996Z"

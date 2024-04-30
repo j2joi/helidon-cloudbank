@@ -102,11 +102,6 @@ db/settings: .init_kustomize $(OVERLAY_PATH)/$(DB_CONN_ENV_FILE) $(OVERLAY_PATH)
 	@echo "gone"
 
 
-## deploy:  Kustomize build and apply 
-
-## undeploy: Undeploy Account Module
-
-
 ## account/release: Update Manifests with released image
 .PHONY: account/release
 account/release: manifests kustomize .init_kustomize db/settings ## Deploy module to the K8s cluster specified in ~/.kube/config.
@@ -118,14 +113,10 @@ account/release: manifests kustomize .init_kustomize db/settings ## Deploy modul
 .PHONY: install
 install: account/release deploy 
 
-## clean: Delete OVERLAY files and directory
-
 
 .PHONY: kustomize version
 version: 
 	$(KUSTOMIZE) version	
-
-
 
 ## helm/build: Build kustomize helm chart
 .PHONY: helm/build
@@ -149,3 +140,11 @@ helm/package: | helm
 
 helm/release: helm-package
 	@echo "===========> Chart Details updated..."
+
+
+# Defined in Common Makefile.  Do not remove. 
+## deploy:  Kustomize build and apply 
+
+## undeploy: Undeploy Account Module
+
+## clean: Delete OVERLAY files and directory

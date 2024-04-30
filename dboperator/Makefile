@@ -14,7 +14,7 @@ DIRS=$(shell ls)
 .DEFAULT_GOAL := help
 
 # BUILDFILE = ""
-BUILDAPP = "$(OUTPUT_DIR)/cloud-bank"
+BUILDAPP = "$(OUTPUT_DIR)/cloudbank"
 
 # ###########
 # KUSTOMIZE DEFINITIONS# 
@@ -28,6 +28,7 @@ ADB_RESOURCE_NAME = cloudbank-adb
 PATCH_ADB_COMPARTMENT_FILE=patch-adb-create-compartment.yaml
 ADB_KUSTOMIZE_BIND_FILE=kustomization-bind.yaml
 ADB_KUSTOMIZE_CREATE_FILE=kustomization-create.yaml
+ADB_KUSTOMIZE_HELM_FILE=kustomization-helm.yaml
 ADB_PATCH_TERMINATE_FILE=patch-adb-instance-delete.yaml
 PATCH_ADB_DBNAME_FILE=patch-adb-dbname.yaml
 PATCH_ADB_OCID_FILE=patch-adb-bind-adb-ocid.yaml
@@ -35,8 +36,8 @@ PATCH_ADB_WALLET_OCI_VAULT_FILE=adb-wallet-pass-vault.yaml
 PATCH_ADB_ADMIN_PASS_OCI_VAULT_FILE=adb-admin-pass-vault.yaml
 TEMPLATE_PATH=templates
 
-OCI_VAULT=false
-K8S_SECRETS=true
+OCI_VAULT ?= false
+K8S_SECRETS ?= true
 
 # Secrets 
 OCI_CREDENTIALS=oci-cred-config.env
@@ -111,7 +112,7 @@ adb/secrets:
 	
 
 ## adb/wallet: Sets ADB wallet password in a secret
-.PHONY: .oci-vault adb/wallet
+.PHONY: overlay-home adb/wallet
 adb/wallet:   
 	@echo "===========> Setting Oracle Autonomous Database Wallet"	
 	@cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add secret $(ADB_WALLET_SECRET_NAME) --from-file=$(ADB_WALLET_SECRET_NAME)=$(ADB_WALLET_PASS_ENV_FILE) --disableNameSuffixHash
@@ -191,12 +192,11 @@ adb/create: kustomize yq ## Deployed to the K8s cluster specified in ~/.kube/con
 
 ## adb/create/secrets/api: Creates an Autonomous Database via DB Operator
 ##               : Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX 
-adb/create/secrets/api: .deps-create adb/create oci/api adb/secrets adb/wallet
+adb/create/secrets/api: .deps-create adb/create oci/api adb/secrets adb/wallet |overlay-home
 
 ## adb/create/secrets: Creates an Autonomous Database via DB Operator
 ##               : Requires OCI_COMPARTMENT_OCID=ocid1.compartment.oc1...XXXX 
-adb/create/secrets: .deps-create adb/create adb/secrets adb/wallet
-
+adb/create/secrets: .deps-create adb/create adb/secrets adb/wallet |overlay-home
 
 ## adb/create/vault:	Creates an Autonomous Database via DB Operator (Instance Principal)
 ##               : Requires  
@@ -204,7 +204,8 @@ adb/create/secrets: .deps-create adb/create adb/secrets adb/wallet
 ##               : WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
 ##               : ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.ZZZZ
 ##               : OCI_VAULT=true
-adb/create/vault: .deps-create adb/create adb/wallet/vault adb/admin/vault
+adb/create/vault: .deps-create adb/create adb/wallet/vault adb/admin/vault |overlay-home
+
 
 ## adb/create/vault/api:	Creates an Autonomous Database via DB Operator (OCI API)
 ##               : Requires  
@@ -212,7 +213,7 @@ adb/create/vault: .deps-create adb/create adb/wallet/vault adb/admin/vault
 ##               : WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
 ##               : ADMIN_PASS_OCI_SECRET_OCID=ocid1.vaultsecret.ZZZZ
 ##               : OCI_VAULT=true
-adb/create/vault/api: .deps-create adb/create/vault oci/api
+adb/create/vault/api: .deps-create adb/create/vault oci/api | overlay-home
 
 #  ##############################################################
 #  #################### ADB BIND ################################
@@ -232,7 +233,7 @@ $(OVERLAY_PATH)/$(PATCH_ADB_OCID_FILE):
 #				OCI_VAULT: IF Secrets are stored in OCI Vault (boolean)
 .PHONY: adb/bind
 adb/bind: kustomize .adb-bind-ocid-patch ## Deployed to the K8s cluster specified in ~/.kube/config.
-	@echo "===========> Binding to an existing Oracle Autonomous Database via DBOperator"
+	@echo "===========> Binding to an existing Oracle Autonomous Database via DBOperator $(OVERLAY_PATH)"
 	@$(call copy-to-overlay,$(TEMPLATE_PATH)/$(ADB_KUSTOMIZE_BIND_FILE), $(OVERLAY_PATH)/$(KUSTOMIZE_FILE))
 	@$(call add-kind-patch,$(OVERLAY_PATH),$(PATCH_ADB_OCID_FILE),$(ADB_RESOURCE_NAME),$(ADB_KIND))
 	
@@ -245,19 +246,20 @@ adb/unbind: kustomize ## Deployed to the K8s cluster specified in ~/.kube/config
 
 ## adb/bind/secrets: make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX 
 ##             : -> Optional Vars - DBNAME=(new name for database) 	
-adb/bind/secrets: adb/bind adb/secrets adb/wallet .oci-no-api
+adb/bind/secrets: adb/bind adb/secrets adb/wallet .oci-no-api |overlay-home
 
 ## adb/bind/api: make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX 
 ##             : -> Optional Vars - DBNAME=(new name for database) 	
-adb/bind/secrets/api: adb/bind/secrets oci/api
+adb/bind/secrets/api: adb/bind/secrets oci/api |overlay-home
 
+.PHONY: adb/bind/vault adb/bind/vault/api
 ## adb/bind/vault: make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
 ##             : -> Optional Vars - DBNAME=(new name for database) 	
-adb/bind/vault: adb/bind adb/wallet/vault adb/admin/vault
+adb/bind/vault: adb/bind adb/wallet/vault adb/admin/vault |overlay-home
 
 ## adb/bind/vault/api: make OCI_ADB_OCID=ocid1.autonomousdatabase.XXXX WALLET_OCI_SECRET_OCID=ocid1.vaultsecret.oc1.YYYY
 ##             : -> Optional Vars - DBNAME=(new name for database) 	
-adb/bind/vault/api: adb/bind/vault oci/api 
+adb/bind/vault/api: adb/bind/vault oci/api |overlay-home 
 
 
 
@@ -272,14 +274,35 @@ adb/bind/vault/api: adb/bind/vault oci/api
 ## clean: Delete OVERLAY files and directory
 # Note: clean target defined in common.mk 
 
-## helm/build: Deploy customer Module
-.PHONY: helm/build
-helm/build: 
-	@echo "===========> Generating helm chart.."
-	$(MAKE) DRY_RUN=true helm-build 
+.PHONY: $(OVERLAY_K8S_SECRETS_PATH) $(OVERLAY_OCI_VAULT_PATH)
+$(OVERLAY_K8S_SECRETS_PATH): overlay-home
+	@mkdir -p $@/output
 
-.PHONY: helm/release
-helm/release: export CHART_VERSION=0.0.1
-	
+$(OVERLAY_OCI_VAULT_PATH): overlay-home
+	@mkdir -p $@/output
+
+
+## helm/build: Build kustomize helm chart
+.PHONY: helm/build
+helm/build: | overlay-home
+	@echo "===========> Generate Helm chart .."
+	@$(call copy-to-overlay,$(TEMPLATE_PATH)/$(ADB_KUSTOMIZE_HELM_FILE), $(OVERLAY_PATH)/$(KUSTOMIZE_FILE))
+	# @$(call add-kind-patch,$(OVERLAY_PATH),$(PATCH_ADB_OCID_FILE),$(ADB_RESOURCE_NAME),$(ADB_KIND))
+		
+# helm/install: Install helm chart
+# .PHONY: helm/install
+# helm/install:
+# 	@echo "===========> Installing Helm chart .."
+# 	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) --enable-helm
+
+.PHONY: helm-package
+helm/package: CHART_VERSION=0.0.1	
+helm/package: | helm
+	$(HELM) package --version $(CHART_VERSION) components/autonomous/chart 
+	mkdir -p charts && mv helm-oci-autonomous-database-*.tgz charts
+	$(HELM) repo index --url https://charts.helidon.io/charts charts
+	mv charts/index.yaml components/autonomous/chart/index.yaml
+
+
 helm/release: helm-package
 	@echo "===========> Chart Details updated..."

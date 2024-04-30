@@ -73,19 +73,6 @@ debug/image: manifests kustomize .init_kustomize
 	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl apply -f -
 
 
-## deploy:  Kustomize build and apply 
-deploy: kustomize kubectl
-ifeq ($(DRY_RUN), false)
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl apply -f -
-else
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
-endif
-
-## undeploy: Undeploy lra-coordinator Module
-.PHONY: undeploy
-undeploy: ## Undeploy module from the K8s cluster specified in ~/.kube/config. Call with ignore-not-found=true to ignore resource not found errors during deletion.
-	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl delete --ignore-not-found=$(ignore-not-found) -f -
-
 
 ## lra-coordinator/release: Deploy lra-coordinator Module
 .PHONY: lra-coordinator/release
@@ -94,10 +81,18 @@ lra-coordinator/release: manifests kustomize .init_kustomize ## Deploy module to
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image lra-coordinator=${REMOTE_IMG}:${IMG_TAG}
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add label app:lra-coordinator -f
 	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit add label version:$(IMG_TAG) -f
-	$(MAKE) deploy
 
-## clean:  Delete OVERLAY files and directory
+
 
 .PHONY: kustomize version
 version: 
 	$(KUSTOMIZE) version	
+
+
+
+# Defined in Common Makefile.  Do not remove. 
+## deploy:  Kustomize build and apply 
+
+## undeploy: Undeploy Account Module
+
+## clean: Delete OVERLAY files and directory

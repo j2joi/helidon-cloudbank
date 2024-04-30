@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "customer.fullname" . }}
+  labels:
+  {{- include "customer.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.ustomer.replicas }}
+  selector:
+    matchLabels:
+      app: customer
+    {{- include "customer.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: customer
+        version: v1
+      {{- include "customer.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        - name: javax.sql.DataSource.cloudbank.dataSource.user
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+        - name: javax.sql.DataSource.cloudbank.dataSource.password
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+        - name: javax.sql.DataSource.cloudbank.dataSourceClassName
+          valueFrom:
+            secretKeyRef:
+              key: className
+              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+        - name: javax.sql.DataSource.cloudbank.dataSource.url
+          valueFrom:
+            secretKeyRef:
+              key: url
+              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.ustomer.customer.image.repository }}:{{ .Values.ustomer.customer.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.ustomer.customer.imagePullPolicy }}
+        name: customer
+        ports:
+        - containerPort: 8080
+        resources: {}
+        volumeMounts:
+        - mountPath: /opt/creds
+          name: dbwallet
+      restartPolicy: Always
+      volumes:
+      - name: dbwallet
+        secret:
+          secretName: {{ .Values.wallet.secretName }}

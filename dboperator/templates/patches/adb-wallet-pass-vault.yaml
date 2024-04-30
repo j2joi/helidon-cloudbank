@@ -8,6 +8,7 @@ metadata:
 spec:
   details:
     wallet:
+      name: cloudbank-db-wallet
       password:
         ociSecret:
           ocid: ocid1.vaultsecret

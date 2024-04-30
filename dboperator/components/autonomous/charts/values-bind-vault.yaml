@@ -1,0 +1,20 @@
+# Default values for helm-oci-autonomous-database.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+
+tag: "Helidon\\\\cloudbank-oadb"
+action: bind
+#ocid.autonomous.xxxx
+autonomousDatabaseId: 
+
+secrets:
+  backend: oci
+  walletPasswordSecret: ocid.adsfasdf.
+  adminPasswordSecret:  ocid.dsfadsfasdf
+
+#walletName (Required)
+walletName: cloudbank-db-wallet
+
+freeformTags:
+definedTags:
