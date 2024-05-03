@@ -16,65 +16,7 @@ Use any preferred method to create the Autonomous Database for the dev environme
 - Oracle Database Operator
 
 
-### Installing Oracle Database Operator
-The [Oracle Database Operator for Kubernetes (a.k.a. OraOperator)](https://github.com/oracle/oracle-database-operator/tree/main) helps developers, DBAs, DevOps and GitOps teams reduce the time and complexity of deploying and managing Oracle Databases. It eliminates the dependency on a human operator or administrator for the majority of database operations.
-
-#### Install Cert Manager
-
-This section follows installing the [cert-manager documentation] (https://cert-manager.io/docs/installation/kubectl/):
-
-1. Ensure you are using the dev context:
-
-```
-kubectx dev
-```
-
-2. Install from the cert-manager release manifest
-
-```
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.14.3/cert-manager.yaml
-```
-
-3. Verify cert-manager pods are properly created:
-
-```
-kubectl get pods --namespace cert-manager
-```
-
-4. You should see the pods as READY:
-
-```
-NAME                                       READY   STATUS    RESTARTS   AGE
-cert-manager-546d5ccc87-svt58              1/1     Running   0          41s
-cert-manager-cainjector-7f46cdfd5f-qg2gz   1/1     Running   0          41s
-cert-manager-webhook-7bd47b8797-2x9t4      1/1     Running   0          41s
-```
-
-### Install Oracle Database Operator
-
-1.  Install the Oracle Database Operator
-
-```
-kubectl apply -f https://raw.githubusercontent.com/oracle/oracle-database-operator/main/oracle-database-operator.yaml
-```
-
-2. Verify the Operator pods are properly created:
-
-```
-kubectl -n oracle-database-operator-system get pods
-
-```
-
-3. You should the pods as READY:
-
-```
-NAME                                                           READY   STATUS    RESTARTS   AGE
-oracle-database-operator-controller-manager-6f4595764f-5fq89   1/1     Running   0          29s
-oracle-database-operator-controller-manager-6f4595764f-7d82l   1/1     Running   0          28s
-oracle-database-operator-controller-manager-6f4595764f-h82s7   1/1     Running   0          28s
-```
-
-### Bind the existing Autonomous Database
+### Bind the existing Autonomous Database using the Oracle Database Operator
 
 1. Create a Kubernetes ConfigMap `oci-cred`:
 
