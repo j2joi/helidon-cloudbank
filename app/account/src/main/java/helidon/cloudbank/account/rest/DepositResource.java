@@ -1,4 +1,4 @@
-package helidon.cloudbank.deposit.rest;
+package helidon.cloudbank.account.rest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -63,7 +63,9 @@ public class DepositResource {
         // JOI gross casting.. 
         long accountId = operation.account();
         long depositAmount = operation.amount();
-        String slraId = lraId.get().toString();
+        String slraId = "unknown";
+        if (lraId.isPresent())
+            slraId = lraId.get().toString();
 
         logger.log(Logger.Level.INFO,
                 String.format("Action %s: depositing %s into account %s",
@@ -98,7 +100,7 @@ public class DepositResource {
                 )
         );
         logger.log(Logger.Level.INFO,
-                String.format("Journal flushed."));
+                String.format("Journal flushed: %s", slraId));
         return Response.ok("deposit succeeded").build();
     }
 
