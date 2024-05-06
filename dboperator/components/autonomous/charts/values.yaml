@@ -8,12 +8,16 @@
 # - LicenseModel : LICENSE_INCLUDED
 
 tag: "Helidon\\\\cloudbank-oadb"
+#if action == bind set autonomousDatabaseID with autonomous OCID (Required)
+#if action == create set compartmentId with autonomous OCID  (Required)
 action: create
 # action : create
 # name assigned to autonomousdatabases resource (Required)
 name: cloudbank
-# OCID of compartment to create the autonomousdatabase (Required)
-compartmentId: xxxxx
+# OCID of compartment to create the autonomousdatabase 
+compartmentId:
+#ocid.autonomous.xxxx  #if action == bind set autonomousDatabaseID with autonomous OCID
+autonomousDatabaseId: 
 # Name assigned to the autonomousdatabase in OCI (Required)
 DBName: cloudbank
 # OLTP or DW (Required)

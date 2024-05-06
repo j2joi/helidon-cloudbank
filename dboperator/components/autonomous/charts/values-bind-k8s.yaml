@@ -6,7 +6,7 @@
 tag: "Helidon\\\\cloudbank-oadb"
 action: bind
 #ocid.autonomous.xxxx
-autonomousDatabaseId:  
+autonomousDatabaseId:  xxxx
 
 secrets:
   # backend options OCI vault(OCI) or Kubernetes (k8s) Secrets

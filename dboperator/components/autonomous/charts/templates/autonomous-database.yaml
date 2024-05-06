@@ -4,49 +4,50 @@ metadata:
   name: {{ .Values.name }}
   labels: {{ include "cloudbankdb.labels" . | nindent 4 }}
 spec:
-  {{- /* if action = bind */ -}}
-  {{- if eq .Values.action "bind" }}
-  autonomousDatabaseOCID: {{ required "autonomousDatabaseId is required" .Values.autonomousDatabaseId }}
-  {{- else }}
-  {{/* else is create action */ -}}
-  compartmentId: {{ required "compartmentID is required" .Values.compartmentId | quote }}
-  displayName: {{ .Values.name }}
-  dbName: {{ .Values.DBName }}
-  dbWorkload: {{ .Values.dbWorkload }}
-  isDedicated: {{ .Values.isDedicated }}
-  dbVersion: {{ .Values.dbVersion }}
-  dataStorageSizeInTBs: {{ .Values.dataStorageSizeInTBs }}
-  cpuCoreCount: {{ .Values.cpuCoreCount}}
-  isAutoScalingEnabled: {{ .Values.isAutoScalingEnabled }}
-  isFreeTier: {{ .Values.isFreeTier }}
-  licenseModel: {{ .Values.licenseModel }}
-  {{- /* end */ -}}
-  {{- end -}}
-  {{- include "oadb.adminPassword.secrets" . | nindent 2 }}  
-  {{- /*   //if k8s secret 
-  #   secret:
-  #     secretName: 
-  #   //else vault
-  #   ociSecret:
-  #       ocid: ""
-  #   //endif  */ -}}
-  {{- include "oadb.walletPassword.secrets" . | nindent 2 }}    
-  {{- /* wallet:
-  #   walletName: 
-  #   walletPassword:
-  #     //if k8s secret
-  #     secret:
-  #       secretName: 
-  #     //else OCI vault  
-  #     ociSecret:
-  #       ocid: ""  
-  #     //endif */ -}}  
-  {{- with  .Values.freeformTags -}}
-  freeformTags:
-    name: "{{ .Values.tag}}-{{randAlphaNum 10 | lower }}" 
-    description: "HelidonCloudbank"
-    compartment_id: {{ .Values.spec.compartmentId }}
-  definedTags:
-    {{- toYaml . | nindent 4 }}
-  {{- end -}}
-  {{- include "oci.api.settings" . | nindent 2 -}}    
+  details:
+    {{- /* if action = bind */ -}}
+    {{- if eq .Values.action "bind" }}
+    autonomousDatabaseOCID: {{ required "autonomousDatabaseId is required" .Values.autonomousDatabaseId }}
+    {{- else }}
+    {{/* else is create action */ -}}
+    compartmentId: {{ required "compartmentID is required" .Values.compartmentId | quote }}
+    displayName: {{ .Values.name }}
+    dbName: {{ .Values.DBName }}
+    dbWorkload: {{ .Values.dbWorkload }}
+    isDedicated: {{ .Values.isDedicated }}
+    dbVersion: {{ .Values.dbVersion }}
+    dataStorageSizeInTBs: {{ .Values.dataStorageSizeInTBs }}
+    cpuCoreCount: {{ .Values.cpuCoreCount}}
+    isAutoScalingEnabled: {{ .Values.isAutoScalingEnabled }}
+    isFreeTier: {{ .Values.isFreeTier }}
+    licenseModel: {{ .Values.licenseModel }}
+    {{- /* end */ -}}
+    {{- end -}}
+    {{- include "oadb.adminPassword.secrets" . | nindent 4 }}  
+    {{- /*   //if k8s secret 
+    #   secret:
+    #     secretName: 
+    #   //else vault
+    #   ociSecret:
+    #       ocid: ""
+    #   //endif  */ -}}
+    {{- include "oadb.walletPassword.secrets" . | nindent 4 }}    
+    {{- /* wallet:
+    #   walletName: 
+    #   walletPassword:
+    #     //if k8s secret
+    #     secret:
+    #       secretName: 
+    #     //else OCI vault  
+    #     ociSecret:
+    #       ocid: ""  
+    #     //endif */ -}}  
+    {{- with  .Values.freeformTags -}}
+    freeformTags:
+      name: "{{ .Values.tag}}-{{randAlphaNum 10 | lower }}" 
+      description: "HelidonCloudbank"
+      compartment_id: {{ .Values.spec.compartmentId }}
+    definedTags:
+      {{- toYaml . | nindent 4 }}
+    {{- end -}}
+    {{- include "oci.api.settings" . | nindent 2 -}}    

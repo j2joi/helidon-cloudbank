@@ -35,8 +35,8 @@ licenseModel:
 secrets:
   # backend options OCI vault(OCI) or Kubernetes (k8s) Secrets
   backend: oci
-  walletPasswordSecret: ocid.adsfasdf.
-  adminPasswordSecret:  adfasdf.dsfadsfasdf
+  walletPasswordSecret: ocid.xXvyy.
+  adminPasswordSecret:  ocid.xXvyy.
 
 
 #walletName (Required)
