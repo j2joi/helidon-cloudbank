@@ -35,6 +35,7 @@ licenseModel:
 secrets:
   # backend options OCI vault(OCI) or Kubernetes (k8s) Secrets
   #backend: k8s # oci
+  backend: k8s
   #if backend oci , values for walletPasswordSecret and adminPasswordSecret, set to OCI secred ocid
   walletPasswordSecret: 
   adminPasswordSecret:  

@@ -76,7 +76,7 @@ adminPassword:
 {{- end -}}
 {{- else }}
   secret:
-    secretName: cloudbank-admin-secret
+    secretName: cloudbankdb-adminpassword-secret
 {{- end -}}
 {{- end -}}
 
@@ -97,7 +97,7 @@ wallet:
 {{- end }}
 {{- else }}
      secret:
-       secretName: cloudbank-wallet-secret
+       secretName: cloudbankdb-walletpassword-secret
 {{- end }}
 {{- end -}}
 

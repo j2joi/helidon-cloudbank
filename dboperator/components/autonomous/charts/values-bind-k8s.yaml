@@ -10,6 +10,7 @@ autonomousDatabaseId:
 
 secrets:
   # backend options OCI vault(OCI) or Kubernetes (k8s) Secrets
+  backend: k8s
   walletPasswordSecret: walletSecret
   adminPasswordSecret:  adminWalletSecret
 

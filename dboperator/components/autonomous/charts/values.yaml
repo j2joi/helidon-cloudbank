@@ -36,8 +36,9 @@ licenseModel:
 
 secrets:
   # backend options OCI vault(OCI) or Kubernetes (k8s) Secrets
-  walletPasswordSecret: cloudbankdb-walletPassword-secret
-  adminPasswordSecret:  cloudbankdb-adminPassword-secret
+  backend: k8s #or oci then secrets value should be their respective OCI ocid secret.
+  walletPasswordSecret: cloudbankdb-walletpassword-secret
+  adminPasswordSecret:  cloudbankdb-adminpassword-secret
   autoGenerate: true
 
 #walletName (Required)
