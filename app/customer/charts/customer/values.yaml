@@ -1,15 +1,8 @@
-cloudbankAtp:
-  className: "oracle.jdbc.pool.OracleDataSource"
-  password: ""
-  url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"
-  username: ""
-wallet:
-  secretName: "cloudbank-db-wallet"
 customer:
   customer:
     image:
       repository: cloudbank/customer
-      tag: 1054c00
+      tag: latest
     imagePullPolicy: IfNotPresent
   ports:
   - name: http
@@ -17,3 +10,10 @@ customer:
     targetPort: 8080
   replicas: 1
   type: ClusterIP
+cloudbankAtp:
+  className: "oracle.jdbc.pool.OracleDataSource"
+  password: ""
+  url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"
+  username: ""
+wallet:
+  secretName: "cloudbank-db-wallet"
