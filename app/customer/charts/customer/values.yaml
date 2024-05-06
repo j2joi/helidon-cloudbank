@@ -1,4 +1,4 @@
-cloudbankAtpBhtk27Fhbt:
+cloudbankAtp:
   className: "oracle.jdbc.pool.OracleDataSource"
   password: ""
   url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"

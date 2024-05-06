@@ -1,0 +1,13 @@
+kubernetesClusterDomain: cluster.local
+transfer:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  replicas: 1
+  transfer:
+    image:
+      repository: cloudbank/transfer
+      tag: 56acd84
+    imagePullPolicy: Always
+  type: ClusterIP

@@ -1,0 +1,16 @@
+kind: Secret
+apiVersion: v1
+metadata:
+  name: {{ include "account.fullname" . }}-cloudbank-atp
+  labels:
+  {{- include "account.labels" . | nindent 4 }}
+data:
+  className: {{ required "cloudbankAtp.className is required" .Values.cloudbankAtp.className
+    | b64enc | quote }}
+  password: {{ required "cloudbankAtp.password is required" .Values.cloudbankAtp.password
+    | b64enc | quote }}
+  url: {{ required "cloudbankAtp.url is required" .Values.cloudbankAtp.url
+    | b64enc | quote }}
+  username: {{ required "cloudbankAtp.username is required" .Values.cloudbankAtp.username
+    | b64enc | quote }}
+type: Opaque

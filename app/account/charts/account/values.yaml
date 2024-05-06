@@ -10,7 +10,7 @@ account:
     targetPort: 8080
   replicas: 1
   type: ClusterIP
-cloudbankAtpDc57M8Tct8:
+cloudbankAtp:
   className: "oracle.jdbc.pool.OracleDataSource"
   password: ""
   url: "jdbc:oracle:thin:@cloudbank_tp?TNS_ADMIN=/opt/creds"

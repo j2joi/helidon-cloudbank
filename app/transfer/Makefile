@@ -15,7 +15,8 @@ CONTAINER_IMG := $(or $(IMG),${NS}/${IMG_NAME})
 REMOTE_IMG := $(or $(OCIR_IMG),${REGISTRY_REPO}/${NAMESPACE}/${CONTAINER_IMG})
 IMG_TAG := $(or $(TAG),${GIT_HASH})
 
-
+APP ?= transfer
+CHART_VERSION ?= 0.0.1
 #Common Makefiles
 include ../../setup/common.mk
 
@@ -79,29 +80,40 @@ debug/image: manifests kustomize
 	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl apply -f -
 
 
-## deploy: Kustomize build and apply 
-deploy: kustomize kubectl
-ifeq ($(DRY_RUN), false)
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | kubectl apply -f -
-else
-	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
-endif
-
-## undeploy: Undeploy transfer Module
-.PHONY: undeploy
-undeploy: ## Undeploy module from the K8s cluster specified in ~/.kube/config. Call with ignore-not-found=true to ignore resource not found errors during deletion.
-	$(KUSTOMIZE) build $(OVERLAY_PATH) | kubectl delete --ignore-not-found=$(ignore-not-found) -f -
-
-
 ## transfer/release: Deploy transfer Module
 .PHONY: transfer/release
 transfer/release: manifests kustomize .init_kustomize ## Deploy module to the K8s cluster specified in ~/.kube/config.
 	@echo "===========> Deploying CloudBank transfer Module with Container Image=${REMOTE_IMG}:${IMG_TAG}"
-	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image transfer=${REMOTE_IMG}:${IMG_TAG}	
-	$(MAKE) deploy
+	cd $(OVERLAY_PATH) && $(KUSTOMIZE) edit set image transfer=${REMOTE_IMG}:${IMG_TAG}		
 
-## clean: Delete OVERLAY files and directory
 
-.PHONY: kustomize version
-version: 
-	$(KUSTOMIZE) version	
+## helm/build: Build kustomize helm chart
+.PHONY: helm/build
+helm/build: transfer/release helm-build | overlay-home
+	@echo "===========> Generate Helm chart .."
+			
+## helm/install: Install helm chart
+.PHONY: helm/install
+helm/install:
+	@echo "===========> Installing Helm chart .."
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) --enable-helm
+
+.PHONY: helm/package
+helm/package: | helm
+	$(HELM) package --version $(CHART_VERSION) charts/${APP}
+	mkdir -p charts/releases && mv ${APP}-*.tgz charts/releases
+	$(HELM) repo index --url https://charts.helidon.io/charts charts
+	mv charts/index.yaml charts/${APP}/index.yaml	
+
+
+helm/release: helm-package
+	@echo "===========> Chart Details updated..."
+
+
+
+# Defined in Common Makefile.  Do not remove. 
+## deploy:  Kustomize build and apply 
+
+## undeploy: Undeploy customer Module
+
+## clean:  Delete OVERLAY files and directory	

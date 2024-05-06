@@ -5,7 +5,7 @@ metadata:
   labels:
   {{- include "customer.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.ustomer.replicas }}
+  replicas: {{ .Values.customer.replicas }}
   selector:
     matchLabels:
       app: customer
@@ -23,26 +23,26 @@ spec:
           valueFrom:
             secretKeyRef:
               key: username
-              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+              name: {{ include "customer.fullname" . }}-cloudbank-atp
         - name: javax.sql.DataSource.cloudbank.dataSource.password
           valueFrom:
             secretKeyRef:
               key: password
-              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+              name: {{ include "customer.fullname" . }}-cloudbank-atp
         - name: javax.sql.DataSource.cloudbank.dataSourceClassName
           valueFrom:
             secretKeyRef:
               key: className
-              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+              name: {{ include "customer.fullname" . }}-cloudbank-atp
         - name: javax.sql.DataSource.cloudbank.dataSource.url
           valueFrom:
             secretKeyRef:
               key: url
-              name: {{ include "customer.fullname" . }}-loudbank-atp-bhtk27fhbt
+              name: {{ include "customer.fullname" . }}-cloudbank-atp
         - name: KUBERNETES_CLUSTER_DOMAIN
           value: {{ quote .Values.kubernetesClusterDomain }}
-        image: {{ .Values.ustomer.customer.image.repository }}:{{ .Values.ustomer.customer.image.tag | default .Chart.AppVersion }}
-        imagePullPolicy: {{ .Values.ustomer.customer.imagePullPolicy }}
+        image: {{ .Values.customer.customer.image.repository }}:{{ .Values.customer.customer.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.customer.customer.imagePullPolicy }}
         name: customer
         ports:
         - containerPort: 8080

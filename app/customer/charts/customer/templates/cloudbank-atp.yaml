@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "customer.fullname" . }}-cloudbank-atp
+  labels:
+  {{- include "customer.labels" . | nindent 4 }}
+data:
+  className: {{ required "loudbankAtp.className is required" .Values.loudbankAtp.className
+    | b64enc | quote }}
+  password: {{ required "loudbankAtp.password is required" .Values.loudbankAtp.password
+    | b64enc | quote }}
+  url: {{ required "loudbankAtp.url is required" .Values.loudbankAtp.url
+    | b64enc | quote }}
+  username: {{ required "loudbankAtp.username is required" .Values.loudbankAtp.username
+    | b64enc | quote }}
+type: Opaque

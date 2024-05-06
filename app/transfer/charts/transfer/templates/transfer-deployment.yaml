@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "transfer.fullname" . }}-transfer
+  labels:
+  {{- include "transfer.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.transfer.replicas }}
+  selector:
+    matchLabels:
+      app: transfer
+    {{- include "transfer.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: transfer
+        version: v1
+      {{- include "transfer.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        image: {{ .Values.transfer.transfer.image.repository }}:{{ .Values.transfer.transfer.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.transfer.transfer.imagePullPolicy }}
+        name: transfer
+        ports:
+        - containerPort: 8080
+        resources: {}
