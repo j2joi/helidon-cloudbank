@@ -39,8 +39,6 @@ spec:
             secretKeyRef:
               key: url
               name: {{ include "customer.fullname" . }}-cloudbank-atp
-        - name: KUBERNETES_CLUSTER_DOMAIN
-          value: {{ quote .Values.kubernetesClusterDomain }}
         image: {{ .Values.customer.customer.image.repository }}:{{ .Values.customer.customer.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.customer.customer.imagePullPolicy }}
         name: customer

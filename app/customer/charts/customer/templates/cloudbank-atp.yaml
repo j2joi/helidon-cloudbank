@@ -5,12 +5,12 @@ metadata:
   labels:
   {{- include "customer.labels" . | nindent 4 }}
 data:
-  className: {{ required "loudbankAtp.className is required" .Values.loudbankAtp.className
+  className: {{ required "cloudbankAtp.className is required" .Values.loudbankAtp.className
     | b64enc | quote }}
-  password: {{ required "loudbankAtp.password is required" .Values.loudbankAtp.password
+  password: {{ required "cloudbankAtp.password is required" .Values.loudbankAtp.password
     | b64enc | quote }}
-  url: {{ required "loudbankAtp.url is required" .Values.loudbankAtp.url
+  url: {{ required "cloudbankAtp.url is required" .Values.loudbankAtp.url
     | b64enc | quote }}
-  username: {{ required "loudbankAtp.username is required" .Values.loudbankAtp.username
+  username: {{ required "cloudbankAtp.username is required" .Values.loudbankAtp.username
     | b64enc | quote }}
 type: Opaque
