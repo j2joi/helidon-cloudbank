@@ -1,4 +1,4 @@
-apiVersion: oci.oracle.com/v1beta1
+apiVersion: database.oracle.com/v1alpha1
 kind: AutonomousDatabases
 metadata:
   name: {{ .Values.name }}
