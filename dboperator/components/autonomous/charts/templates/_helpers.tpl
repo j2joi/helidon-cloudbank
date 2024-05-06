@@ -93,7 +93,6 @@ wallet:
 {{- else }}
      secret:
        secretName: {{ .Values.secrets.walletPasswordSecret }}
-       valueTest: {{ .Values.secrets.backend }}
 {{- end }}
 {{- else }}
      secret:
