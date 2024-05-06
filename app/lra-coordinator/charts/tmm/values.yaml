@@ -12,9 +12,9 @@ tmmImage:
 
 tmmConfiguration:
   # Identifier to uniquely identify a TMM coordinator. Value should of length 5 consisting of only alphanumeric characters (a-zA-z0-9).
-  tmmId: "TCS01"
-  tmmAppName: otmm-tcs
-  port: 9000
+  tmmId: "CBLRA01"
+  tmmAppName: lra-coordinator
+  port: 8080
   # The tmmExternalURL will consist of the Ingress Gateway hostname and port (if not 80 and 443). Example - https://{tmmExternalURL.host} OR https://{tmmExternalURL.host}:{tmmExternalURL.port}
   # This is for generating TmmURL
   # The generated TmmURL may look like ${tmmExternalURL.protocol}://${tmmExternalURL.host}:{tmmExternalURL.port}/api/v1/xa-transaction/${TXID}
@@ -24,7 +24,7 @@ tmmConfiguration:
     #The external host name or IP address of the Ingress Gateway
     host:
     #The port of the Ingress Gateway. Example 80 for http or 443 for https
-    port:
+    port: 9000
   lraCoordinator:
     enabled: "true"  
 

@@ -12,7 +12,7 @@ data:
   CACHE_ENABLED: {{ .Values.tmmConfiguration.cache.enabled | quote }}
   CACHE_MAX_CAPACITY: {{ .Values.tmmConfiguration.cache.maxCapacity | quote }}
   {{- end }}
-  STORAGE_TYPE: {{ .Values.tmmConfiguration.storage.type }}
+  STORAGE_TYPE: memory
   ID: {{ .Values.tmmConfiguration.tmmId }}
   INTERNAL_ADDR: http://{{ .Values.tmmConfiguration.tmmAppName }}:{{ .Values.tmmConfiguration.port }}
   {{- if .Values.tmmConfiguration.tmmExternalURL.host }}
@@ -50,45 +50,9 @@ data:
   STORAGE_DB_CONNECTION_PARAMS: {{ .Values.tmmConfiguration.storage.db.connectionParams }}
     {{- end }}
   {{- end }}
-  XA_COORDINATOR_ENABLED: {{ .Values.tmmConfiguration.xaCoordinator.enabled | quote }}
-  XA_COORDINATOR_TX_MAX_TIMEOUT: {{ .Values.tmmConfiguration.xaCoordinator.txMaxTimeout | quote }}
   LRA_COORDINATOR_ENABLED: {{ .Values.tmmConfiguration.lraCoordinator.enabled | quote }}
-  TCC_COORDINATOR_ENABLED: {{ .Values.tmmConfiguration.tccCoordinator.enabled | quote }}
-  LISTEN_ADDR: "0.0.0.0:9000"
+  LISTEN_ADDR: 0.0.0.0:{{ .Values.tmmConfiguration.port }}
   NARAYANA_LRA_COMPATIBILITY_MODE: {{ .Values.tmmConfiguration.narayanaLraCompatibilityMode.enabled | quote }}
-  AUTHORIZATION_ENABLED: {{ .Values.tmmConfiguration.authorization.enabled | quote }}
-  TRANSACTION_TOKEN_ENABLED: {{ .Values.transactionToken.transactionTokenEnabled | quote }}
-  {{- if .Values.transactionToken.transactionTokenKeyPairs.keyPairs }}
-  TRANSACTION_TOKEN_KEY_PAIRS: {{ .Values.transactionToken.transactionTokenKeyPairs | toJson | quote }}
-  {{- end }}
-  {{- if .Values.transactionToken.transactionTokenKeyPairVersion }}
-  TRANSACTION_TOKEN_KEY_PAIR_VERSION: {{ .Values.transactionToken.transactionTokenKeyPairVersion | quote }}
-  {{- end }}
-  AUTHORIZATION_TOKEN_PROPAGATION_ENABLED: {{ .Values.tmmConfiguration.authorization.authTokenPropagationEnabled | quote }}
-  {{- if (eq (.Values.tmmConfiguration.authorization.authTokenPropagationEnabled | lower) "true") }}
-  ENCRYPTION_SECRET_KEYS_CHECK: {{ required "encryptionSecretKeys.secretKeys is required" (first .Values.encryption.encryptionSecretKeys.secretKeys).secretKeyName }}
-  {{- end }}
-  {{- if .Values.encryption.encryptionSecretKeys.secretKeys }}
-  ENCRYPTION_SECRET_KEYS: {{ .Values.encryption.encryptionSecretKeys | toJson | quote }}
-  {{- end }}
-  {{- if .Values.encryption.encryptionSecretKeyVersion }}
-  ENCRYPTION_SECRET_KEY_VERSION: {{ .Values.encryption.encryptionSecretKeyVersion | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.serverType }}
-  IDENTITY_PROVIDER_SERVER_TYPE: {{ .Values.identityProvider.serverType | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.identityProviderUrl }}
-  IDENTITY_PROVIDER_URL: {{ .Values.identityProvider.identityProviderUrl | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.clientSecretName }}
-  IDENTITY_PROVIDER_CLIENT_ID: {{ .Values.identityProvider.clientSecretName | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.adminUserRoles }}
-  ADMIN_USER_ROLES: {{ .Values.identityProvider.adminUserRoles | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.adminUserRolesPath }}
-  ADMIN_USER_ROLES_PATH: {{ .Values.identityProvider.adminUserRolesPath | quote }}
-  {{- end }}
   MAX_RETRY_COUNT: {{ .Values.tmmConfiguration.maxRetryCount | quote }}
   MIN_RETRY_INTERVAL: {{ .Values.tmmConfiguration.minRetryInterval | quote }}
   MAX_RETRY_INTERVAL: {{ .Values.tmmConfiguration.maxRetryInterval | quote }}
@@ -105,19 +69,7 @@ data:
   SKIP_VERIFY_INSECURE_TLS: {{ .Values.tmmConfiguration.skipVerifyInsecureTLS | quote }}
   {{- end }}
   #similarly add other key-values here
-
   APPLICATION_NAMESPACE: {{ .Values.applicationNameSpace | quote }}
-  {{- if .Values.authentication.requestsWithNoJWT  }}
-  REQUEST_WITH_NO_JWT: {{ .Values.authentication.requestsWithNoJWT | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.issuer }}
-  JWT_ISSUER: {{ .Values.identityProvider.issuer | quote }}
-  {{- end }}
-  {{- if .Values.identityProvider.jwksUri }}
-  JWT_JWKS_URI: {{ .Values.identityProvider.jwksUri | quote }}
-  {{- end }}
-  ISTIO_INGRESS_GATEWAY: {{ .Values.istioIngressGateway.name | quote }}
-  ISTIO_SYSTEM_NAMESPACE: {{ .Values.istioSystemNameSpace | quote }}
   PORT: {{ .Values.tmmConfiguration.port | quote }}
   {{- if .Values.tmmConfiguration.storage.db }}
   {{- if .Values.tmmConfiguration.storage.db.credentialSecretName }}
