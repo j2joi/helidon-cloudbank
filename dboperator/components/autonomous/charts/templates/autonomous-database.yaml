@@ -10,7 +10,7 @@ spec:
     autonomousDatabaseOCID: {{ required "autonomousDatabaseId is required" .Values.autonomousDatabaseId }}
     {{- else }}
     {{/* else is create action */ -}}
-    compartmentId: {{ required "compartmentID is required" .Values.compartmentId | quote }}
+    compartmentOCID: {{ required "compartmentID is required" .Values.compartmentId | quote }}
     displayName: {{ .Values.name }}
     dbName: {{ .Values.DBName }}
     dbWorkload: {{ .Values.dbWorkload }}
@@ -19,7 +19,6 @@ spec:
     dataStorageSizeInTBs: {{ .Values.dataStorageSizeInTBs }}
     cpuCoreCount: {{ .Values.cpuCoreCount}}
     isAutoScalingEnabled: {{ .Values.isAutoScalingEnabled }}
-    isFreeTier: {{ .Values.isFreeTier }}
     licenseModel: {{ .Values.licenseModel }}
     {{- /* end */ -}}
     {{- end -}}

@@ -13,9 +13,9 @@ kubectl -n {{ .Release.Namespace }} get autonomousdatabases {{ .Values.name}} -o
 
  kubectl -n  {{ .Release.Namespace }}  get secret {{ .Values.walletName}} -o  jsonpath="{.data.walletPassword}" | base64 --decode
 
-5. For more information on deploying autonomousdatabases System with oci-service-operator
+5. For more information on deploying autonomousdatabases resource with oracle database operator, see:
 
-https://github.com/oracle/oci-service-operator/blob/main/docs/adb.md
+https://github.com/oracle/oracle-database-operator
 
 
 

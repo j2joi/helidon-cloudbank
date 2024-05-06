@@ -65,18 +65,21 @@ Create the name of the service account to use
 {{- /* OCI Vault adminPassword Secret */ -}}
 {{- define "oadb.adminPassword.secrets" -}}
 {{- $backend  := default dict .Values.secrets.backend -}}
+# adminPassword:
+      # k8sSecret:
+      #   name: cloudbankdb-admin-password
 adminPassword:
 {{- if not (empty $backend) -}}
 {{- if eq $backend "oci" }}
   ociSecret:
     ocid: {{ .Values.secrets.adminPasswordSecret}}
 {{- else }}
-  secret:
-    secretName: {{ .Values.secrets.adminPasswordSecret}}
+  k8sSecret:
+    name: {{ .Values.secrets.adminPasswordSecret}}
 {{- end -}}
 {{- else }}
-  secret:
-    secretName: cloudbankdb-adminpassword-secret
+  k8sSecret:
+    name: cloudbankdb-adminpassword-secret
 {{- end -}}
 {{- end -}}
 
@@ -84,19 +87,19 @@ adminPassword:
 {{- define "oadb.walletPassword.secrets" -}}
 {{- $backend  := default dict .Values.secrets.backend -}}
 wallet:
-   walletName: {{ .Values.walletName }}
-   walletPassword:
+    name: {{ .Values.walletName }}
+    password:
 {{- if not (empty $backend) }}
 {{- if eq $backend "oci" }}
-     ociSecret:
-       ocid: {{ .Values.secrets.walletPasswordSecret }}
+      ociSecret:
+        ocid: {{ .Values.secrets.walletPasswordSecret }}
 {{- else }}
-     secret:
-       secretName: {{ .Values.secrets.walletPasswordSecret }}
+      k8sSecret:
+        name: {{ .Values.secrets.walletPasswordSecret }}
 {{- end }}
 {{- else }}
-     secret:
-       secretName: cloudbankdb-walletpassword-secret
+      k8sSecret:
+        name: cloudbankdb-walletpassword-secret
 {{- end }}
 {{- end -}}
 
