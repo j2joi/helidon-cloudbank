@@ -1,0 +1,13 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: {{ include "account.fullname" . }}-account
+  labels:
+  {{- include "account.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.account.type }}
+  selector:
+    app: account
+  {{- include "account.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.account.ports | toYaml | nindent 2 }}

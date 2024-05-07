@@ -38,8 +38,8 @@ docs/book
 
 
 # Environment Details
-
 *.env
+*joi.*
 
 # Kustomize Overlays
 overlays

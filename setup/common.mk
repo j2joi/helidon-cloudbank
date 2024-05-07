@@ -2,12 +2,13 @@
 # Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
 
 #####
-OVERLAY_DIR ?= overlays
+
 K8S_KIND = Deployment
 K8S_RESOURCE_NAME = account
 ADB_RESOURCE_NAME = cloudbank-adb
 OVERLAY_K8S_SECRETS_DIR = k8s
 OVERLAY_OCI_VAULT_DIR = oci-vault
+OVERLAY_DIR ?= overlays/$(OVERLAY_K8S_SECRETS_DIR)
 OVERLAY_K8S_SECRETS_PATH =$(OVERLAY_DIR)/$(OVERLAY_K8S_SECRETS_DIR)
 OVERLAY_OCI_VAULT_PATH =$(OVERLAY_DIR)/$(OVERLAY_OCI_VAULT_DIR)
 PATCH_DIR= patches
@@ -18,8 +19,14 @@ KUSTOMIZE_FILE=kustomization.yaml
 KUSTOMIZE_DB_VOLUME_MOUNT_PATCH_FILE=mount_patch.yaml
 ORACLE_JDBC_CLASSNAME=oracle.jdbc.pool.OracleDataSource
 K8S_DB_WALLET_SECRET=cloudbank-db-wallet
-# DRY_RUN = True,  will not create resources in the Kubernetes cluster
-DRY_RUN=false
+
+
+
+# ================
+# TODO replace with another strategy to get OS and ARCH
+GOOS ?= $(shell go env GOOS)
+GOARCH ?= $(shell go env GOARCH)
+
 
 DRY_RUN ?= false # True,  will not create resources in the Kubernetes cluster
 
@@ -91,8 +98,7 @@ deps:
 .PHONY: manifests
 manifests: kustomize #controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
 	@echo "===========> Generating manifests.. future use option"
-	cd base 
-	$(KUSTOMIZE) build overlays/oke
+	
 
 
 ## repo/login: Auto login to a Container Repository.
@@ -100,16 +106,11 @@ repo/login: .check-env-vars
 	@echo "logging into Container Repository" 
 	@echo $(REG_PASS) | ${CONTAINER_RT} login --password-stdin -u $(REG_USER) $(REGISTRY_REPO)
 
+.PHONY: overlay-home
+overlay-home:
+	@mkdir -p $(OVERLAY_PATH)
 
-.oci-vault:
-ifeq ($(OCI_VAULT), true)		
-OVERLAY_PATH=$(OVERLAY_OCI_VAULT_PATH)
-else
-OVERLAY_PATH=$(OVERLAY_K8S_SECRETS_PATH)
-endif
-$(shell mkdir -p $(OVERLAY_PATH))
-
-.init_kustomize:
+.init_kustomize: overlay-home
 	@echo "Creating Overlay $(OVERLAY_PATH)"
 ifeq (,$(wildcard $(OVERLAY_PATH)/$(KUSTOMIZE_FILE)))
 	@cd $(OVERLAY_PATH) || exit 1 && $(KUSTOMIZE) create && $(KUSTOMIZE) edit add base ../../base
@@ -134,8 +135,8 @@ $(KUSTOMIZE): $(LOCALBIN)
 	fi
 	test -s $(LOCALBIN)/kustomize || { curl -Ss $(KUSTOMIZE_INSTALL_SCRIPT) | bash -s -- $(subst v,,$(KUSTOMIZE_VERSION)) $(LOCALBIN); }
 
-.PHONY: test
-test:  
+.PHONY: envdebug
+envdebug:  
 	@echo "===========> ENV VARS"
 	@echo "GH: ${GIT_HASH}"
 	@echo "V: ${VERSION}"
@@ -164,7 +165,11 @@ endif
 
 .PHONY: clean
 clean: 
-	@rm $(OVERLAY_PATH)/*.* 2> /dev/null || rmdir $(OVERLAY_PATH)
+	@rm $(OVERLAY_PATH)/*.* 2> /dev/null || echo "no files in OVERLAY"
+	@rm $(OVERLAY_PATH)/chart/*.* 2> /dev/null || echo "no files in CHART"
+	@rm $(OVERLAY_PATH)/output/*.* 2> /dev/null || echo "no files in Output"
+	@rmdir $(OVERLAY_PATH)/output 2> /dev/null || echo "no output dir"
+	@rmdir $(OVERLAY_PATH)/chart 2> /dev/null || rmdir $(OVERLAY_PATH)
 	@echo "===========>  $(OVERLAY_PATH) contents deleted."
 
 deploy: kustomize kubectl
@@ -182,3 +187,39 @@ ifeq ($(DRY_RUN), false)
 else
 	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH)
 endif
+
+HELM_VERSION ?= v3.14.4
+.PHONY: helm
+$(HELM): $(LOCALBIN) ## Download helm locally if necessary.
+ifeq (, $(shell command -v helm 2> /dev/null))
+curl -L https://get.helm.sh/helm-$(HELM_VERSION)-$(OS)-$(ARCH).tar.gz | tar xz; \
+mv $(OS)-$(ARCH)/helm $(OUTPUT_DIR)/helm-$(OS)-$(ARCH); \
+chmod +x $(OUTPUT_DIR)/helm-$(OS)-$(ARCH); \
+rm -rf ./$(OS)-$(ARCH)/; \
+HELM=$(OUTPUT_DIR)/helm-$(OS)-$(ARCH)
+else
+	echo "validating helm"
+HELM=$(shell command -v helm 2> /dev/null)
+endif	
+
+
+HELMIFY ?= $(LOCALBIN)/helmify
+
+
+.PHONY: helmify
+helmify: export DRY_RUN=true
+helmify: $(HELMIFY) ## Download helmify locally if necessary.
+$(HELMIFY): $(LOCALBIN)
+	test -s $(LOCALBIN)/helmify || GOBIN=$(LOCALBIN) go install github.com/arttor/helmify/cmd/helmify@latest
+   
+.PHONY: helm-build
+helm-build: helm helmify manifests kustomize
+	@$(KUSTOMIZE) build $(KOPTIONS) $(OVERLAY_PATH) | $(HELMIFY) charts/$(APP)
+
+.PHONY: helm-package
+helm-package: helm manifests
+	$(HELM) package --version $(CHART_VERSION) charts/$(APP)/
+	mkdir -p charts/releases && mv helidon-cloudbank-$(APP)-*.tgz charts/releases
+	$(HELM) repo index --url https://cloudbank.helidon.io/charts/cloudbank/$(APP) charts/$(APP)/
+	mv charts/$(APP)/index.yaml index.yaml
+

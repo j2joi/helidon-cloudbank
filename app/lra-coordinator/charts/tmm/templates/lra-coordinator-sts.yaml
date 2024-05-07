@@ -1,0 +1,59 @@
+# Copyright (c) 2024, Oracle and/or its affiliates.
+# Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lra-coordinator
+  labels:
+    app: lra-coordinator
+    version: v1
+spec:
+  # serviceName: 
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lra-coordinator
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: lra-coordinator
+        version: v1
+      {{- if .Values.tmmConfiguration.metrics.enabled }}
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/path: '/metrics'
+        prometheus.io/port: {{ .Values.tmmConfiguration.port | quote }}
+      {{- end }}
+    spec:
+      # serviceAccountName: 
+      containers:
+        - name: lra-coordinator
+          image: {{ .Values.tmmImage.image }}
+          imagePullPolicy: {{ .Values.tmmImage.imagePullPolicy }}
+          # image: lra-coordinator
+          # imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "1"
+            limits:
+              memory: "1Gi"
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/config
+          env:
+            - name: CONFIG_MAP_PATH
+              value: /etc/config
+      volumes:
+        - name: config-volume
+          configMap:
+            name: tcs-config        
+      securityContext:
+        runAsUser: 1000
+#      imagePullSecrets:
+#      - name: 
+

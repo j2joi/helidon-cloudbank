@@ -1,0 +1,12 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: {{ include "customer.fullname" . }}-customer
+  labels:
+  {{- include "customer.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.customer.type }}
+  selector:
+  {{- include "customer.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.customer.ports | toYaml | nindent 2 }}
