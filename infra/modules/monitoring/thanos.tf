@@ -3,27 +3,53 @@
 
 locals {
 
-  # thanos oke workload identity statement
-  thanos_oke_workload_identity_policy_compactor    = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-compactor'}"
-  thanos_oke_workload_identity_policy_receive      = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-receive'}"
-  thanos_oke_workload_identity_policy_storegateway = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-storegateway'}"
+  # thanos buckets oke workload identity statement
+  thanos_buckets_oke_workload_identity_policy_compactor    = "Allow any-user to manage buckets in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-compactor'}"
+  thanos_buckets_oke_workload_identity_policy_receive      = "Allow any-user to manage buckets in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-receive'}"
+  thanos_buckets_oke_workload_identity_policy_storegateway = "Allow any-user to manage buckets in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-storegateway'}"
 
-  thanos_compactor_policy_statement = tolist([
+  # thanos objects oke workload identity statement
+  thanos_objects_oke_workload_identity_policy_compactor    = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-compactor'}"
+  thanos_objects_oke_workload_identity_policy_receive      = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-receive'}"
+  thanos_objects_oke_workload_identity_policy_storegateway = "Allow any-user to manage objects in compartment id %s where all {request.principal.type='workload',request.principal.cluster_id='%s',request.principal.service_account='thanos-storegateway'}"
+
+
+  thanos_buckets_compactor_policy_statement = tolist([
     for k, v in var.cluster_ids :
-    formatlist(local.thanos_oke_workload_identity_policy_compactor, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+    formatlist(local.thanos_buckets_oke_workload_identity_policy_compactor, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
   ])
 
-  thanos_compactor_receive_statement = tolist([
+  thanos_buckets_compactor_receive_statement = tolist([
     for k, v in var.cluster_ids :
-    formatlist(local.thanos_oke_workload_identity_policy_receive, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+    formatlist(local.thanos_buckets_oke_workload_identity_policy_receive, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
   ])
 
-  thanos_compactor_storegateway_statement = tolist([
+  thanos_buckets_compactor_storegateway_statement = tolist([
     for k, v in var.cluster_ids :
-    formatlist(local.thanos_oke_workload_identity_policy_storegateway, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+    formatlist(local.thanos_buckets_oke_workload_identity_policy_storegateway, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
   ])
 
-  thanos_oke_workload_identity_policy_statement = concat(local.thanos_compactor_policy_statement, local.thanos_compactor_receive_statement, local.thanos_compactor_storegateway_statement)
+  thanos_objects_compactor_policy_statement = tolist([
+    for k, v in var.cluster_ids :
+    formatlist(local.thanos_objects_oke_workload_identity_policy_compactor, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+  ])
+
+  thanos_objects_compactor_receive_statement = tolist([
+    for k, v in var.cluster_ids :
+    formatlist(local.thanos_objects_oke_workload_identity_policy_receive, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+  ])
+
+  thanos_objects_compactor_storegateway_statement = tolist([
+    for k, v in var.cluster_ids :
+    formatlist(local.thanos_objects_oke_workload_identity_policy_storegateway, var.compartment_id, v) if lookup(lookup(var.clusters, k), "cluster_type") == "enhanced"
+  ])
+  thanos_oke_workload_identity_policy_statement = concat(
+    local.thanos_buckets_compactor_policy_statement, 
+    local.thanos_buckets_compactor_receive_statement, 
+    local.thanos_buckets_compactor_storegateway_statement,
+    local.thanos_objects_compactor_policy_statement, 
+    local.thanos_objects_compactor_receive_statement, 
+    local.thanos_objects_compactor_storegateway_statement)
 
   # thanos instance_principal policy statement
   thanos_bucket_instance_principal  = "Allow dynamic-group %s to manage buckets in compartment id %s"
