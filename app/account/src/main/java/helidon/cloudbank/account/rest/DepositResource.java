@@ -33,6 +33,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @RequestScoped
@@ -59,8 +60,10 @@ public class DepositResource {
      */
     @POST
     @LRA(value = LRA.Type.MANDATORY, end = false)
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public Response deposit(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperation operation) {
-        // JOI gross casting.. 
+        // JOI gross casting..
         long accountId = operation.account();
         long depositAmount = operation.amount();
         String slraId = "unknown";
@@ -77,28 +80,22 @@ public class DepositResource {
                     String.format("Withdraw failed: Account %s does not exist.", accountId));
             jrnlSvc.saveAndFlush(
                     JournalMapper.INSTANCE.journalToJournalDto(
-                        new Journal(
-                            DEPOSIT,
-                            accountId,
-                            BigDecimal.ZERO,
-                            slraId,
-                            JournalService.getStatusString(ParticipantStatus.Active)
-                        )
-                    )
-            );
+                            new Journal(
+                                    DEPOSIT,
+                                    accountId,
+                                    BigDecimal.ZERO,
+                                    slraId,
+                                    JournalService.getStatusString(ParticipantStatus.Active))));
             return Response.ok("deposit failed: account does not exist").build();
         }
         jrnlSvc.saveAndFlush(
                 JournalMapper.INSTANCE.journalToJournalDto(
-                    new Journal(
-                        DEPOSIT,
-                        accountId,
-                        BigDecimal.valueOf(depositAmount),
-                        slraId,
-                        JournalService.getStatusString(ParticipantStatus.Active)
-                    )
-                )
-        );
+                        new Journal(
+                                DEPOSIT,
+                                accountId,
+                                BigDecimal.valueOf(depositAmount),
+                                slraId,
+                                JournalService.getStatusString(ParticipantStatus.Active))));
         logger.log(Logger.Level.INFO,
                 String.format("Journal flushed: %s", slraId));
         return Response.ok("deposit succeeded").build();
@@ -128,7 +125,6 @@ public class DepositResource {
         Account acct = AccountMapper.INSTANCE.toAccount(account.get());
         acct.setAccountBalance(acct.getAccountBalance().add(jrnl.getJournalAmount()));
 
-
         acctSvc.saveAccount(AccountMapper.INSTANCE.toAccountDto(acct));
         jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Completed));
 
@@ -149,7 +145,8 @@ public class DepositResource {
         logger.log(Logger.Level.INFO,
                 String.format("Action %s: Deposit compensate .", lraId));
 
-        // Journal journal = AccountTransferDAO.instance().getJournalForLRAid(lraId, DEPOSIT);
+        // Journal journal = AccountTransferDAO.instance().getJournalForLRAid(lraId,
+        // DEPOSIT);
         JournalDto journal = jrnlSvc.getJournalForLRAid(lraId, DEPOSIT);
         Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
         jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Compensated));
@@ -171,8 +168,7 @@ public class DepositResource {
         logger.log(Logger.Level.INFO,
                 String.format("Action %s: Status check .", lraId));
         return Response.ok(
-                jrnlSvc.status(lraId, DEPOSIT).name()).
-                build();
+                jrnlSvc.status(lraId, DEPOSIT).name()).build();
 
     }
 

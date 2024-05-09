@@ -1,5 +1,22 @@
 package helidon.cloudbank.account.rest;
 
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
+import jakarta.ws.rs.core.UriInfo;
+
+import java.lang.System.Logger;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,25 +24,11 @@ import java.util.Optional;
 
 import helidon.cloudbank.account.mapper.AccountMapper;
 import helidon.cloudbank.account.mapper.JournalMapper;
-import helidon.cloudbank.account.svc.AccountService;
 import helidon.cloudbank.account.model.Journal;
+import helidon.cloudbank.account.svc.AccountService;
 import helidon.cloudbank.account.svc.JournalService;
-import helidon.cloudbank.account.model.Account;
 import helidon.cloudbank.dto.AccountDto;
 import helidon.cloudbank.dto.JournalDto;
-import jakarta.enterprise.context.RequestScoped;
-import jakarta.inject.Inject;
-import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.Response.Status;
-import jakarta.ws.rs.core.UriInfo;
-import java.lang.System.Logger;
 
 @Path("/api/v1")
 @RequestScoped
@@ -33,16 +36,17 @@ public class AccountResource {
 
     private final AccountService acctService;
     private final JournalService jrnlService;
-    private final AccountMapper acctMapper;
+    // private final AccountMapper acctMapper;
 
     private final Logger logger = System.getLogger(AccountResource.class.getName());
 
     @Inject
-    public AccountResource(AccountService acctService, JournalService jrnlService, AccountMapper acctMapper) {
-
+    // public AccountResource(AccountService acctService, JournalService
+    // jrnlService, AccountMapper acctMapper) {
+    public AccountResource(AccountService acctService, JournalService jrnlService) {
         this.acctService = acctService;
         this.jrnlService = jrnlService;
-        this.acctMapper = acctMapper;
+        // this.acctMapper = acctMapper;
     }
 
     @GET
@@ -54,12 +58,14 @@ public class AccountResource {
     /**
      * Create an account.
      *
-     * @param AccountDto object
+     * @param acctDto
      * @param uriInfo
      * @return Http Status Code
      */
     @POST
     @Path("/account")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public Response createAccount(AccountDto acctDto, @Context UriInfo uriInfo) {
         AccountDto newAccount = acctService.saveAndFlush(acctDto);
         logger.log(Logger.Level.INFO, String.format("Create Account %d: ", newAccount.accountId()));
@@ -75,12 +81,8 @@ public class AccountResource {
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception Creating Account: %d", newAccount.accountId()),
-                    e.getMessage()
-            );
-            return Response.ok(
-                    newAccount,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    e.getMessage());
+            return Response.serverError().build();
 
         }
     }
@@ -97,24 +99,17 @@ public class AccountResource {
         Optional<AccountDto> accountData = acctService.findAccountById(accountId);
         try {
             logger.log(Logger.Level.INFO,
-                    String.format("Invoking getAccountById: %d", accountData.get().accountId())
-                    );
+                    String.format("Invoking getAccountById: %d", accountData.get().accountId()));
             return accountData.map(account -> Response.ok(
                     AccountMapper.INSTANCE.toAccount(account),
                     Response.Status.OK.getReasonPhrase())
                     .build())
-                    .orElseGet(() -> Response.ok()
-                    .status(Response.Status.NOT_FOUND)
-                    .build());
+                    .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Invoking getAccountById: %d", accountData.get().accountId()),
-                    e.getMessage()
-            );
-            return Response.ok(
-                    null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    e.getMessage());
+            return Response.serverError().build();
         }
     }
 
@@ -126,31 +121,24 @@ public class AccountResource {
      */
     @GET
     @Path("/account/getAccounts/{customerId}")
+    @Produces(MediaType.APPLICATION_JSON)
     public Response getAccountsByCustomerId(@PathParam("customerId") String customerId) {
         try {
             List<AccountDto> accountData = new ArrayList<>();
             accountData.addAll(acctService.findByAccountCustomerId(customerId));
             if (accountData.isEmpty()) {
                 logger.log(Logger.Level.INFO,
-                        String.format("Invoking getAccountsByCustomerId: %s and no customer found", customerId)
-                );
+                        String.format("Invoking getAccountsByCustomerId: %s and no customer found", customerId));
                 return Response.status(Response.Status.NO_CONTENT).build();
             }
             logger.log(Logger.Level.INFO,
-                    String.format("Returning all accounts for customerId: %s", customerId)
-            );
-            return Response.ok(accountData,
-                    Status.OK.getReasonPhrase())
-                    .build();
+                    String.format("Returning all accounts for customerId: %s", customerId));
+            return Response.ok(accountData).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception encountered retrieving accounts: %s", customerId),
-                    e.getMessage()
-            );
-            return Response.ok(
-                    null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    e.getMessage());
+            return Response.serverError().build();
         }
     }
 
@@ -166,20 +154,18 @@ public class AccountResource {
         try {
             if (acctService.deleteById(accountId) > 0) {
                 logger.log(Logger.Level.INFO,
-                        String.format("Invoking deleteAccount: %d", accountId)
-                );
+                        String.format("Invoking deleteAccount: %d", accountId));
                 return Response.ok(Status.OK.getStatusCode()).build();
             } else {
                 logger.log(Logger.Level.ERROR,
                         String.format("Unable to delete account: %d account doesn't exist", accountId));
-                return Response.ok(Status.BAD_REQUEST.getStatusCode()).build();
+                return Response.status(Status.BAD_REQUEST).build();
             }
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception encountered deleting account: %d", accountId),
-                    e.getMessage()
-            );
-            return Response.status(Status.INTERNAL_SERVER_ERROR).build();
+                    e.getMessage());
+            return Response.serverError().build();
         }
     }
 
@@ -191,23 +177,20 @@ public class AccountResource {
      */
     @GET
     @Path("/account/{accountId}/transactions")
+    @Produces(MediaType.APPLICATION_JSON)
     public Response getTransactions(@PathParam("accountId") long accountId) {
         try {
             List<JournalDto> transactions = new ArrayList<>(jrnlService.findJournalByAccountId(accountId));
             if (transactions.isEmpty()) {
                 logger.log(Logger.Level.WARNING,
-                        String.format("Invoking getTransactions for accountId: %d", accountId)
-                );
+                        String.format("Invoking getTransactions for accountId: %d", accountId));
                 return Response.status(Response.Status.NO_CONTENT).build();
             }
             return Response.ok(transactions, Response.Status.OK.getReasonPhrase()).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Exception getTransactions for accountId: %d", accountId)
-            );
-            return Response.ok(null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    String.format("Exception getTransactions for accountId: %d", accountId));
+            return Response.serverError().build();
         }
     }
 
@@ -219,20 +202,18 @@ public class AccountResource {
      */
     @POST
     @Path("/account/journal")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public Response postSimpleJournalEntry(JournalDto journalEntry) {
         try {
             logger.log(Logger.Level.INFO,
-                    String.format("Invoking postSimpleJournalEntry: %d", journalEntry.journalId())
-            );
+                    String.format("Invoking postSimpleJournalEntry: %d", journalEntry.journalId()));
             JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
             return Response.ok(newJournalEntry, Response.Status.CREATED.getReasonPhrase()).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Error in postSimpleJournalEntry: %d", journalEntry.journalId())
-            );
-            return Response.ok(null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    String.format("Error in postSimpleJournalEntry: %d", journalEntry.journalId()));
+            return Response.serverError().build();
         }
     }
 
@@ -259,8 +240,7 @@ public class AccountResource {
     public Response clearJournalEntry(@PathParam("journalId") long journalId) {
         try {
             logger.log(Logger.Level.INFO,
-                    String.format("Invoking clearJournalEntry journalId: %d", journalId)
-            );
+                    String.format("Invoking clearJournalEntry journalId: %d", journalId));
             Optional<JournalDto> data = jrnlService.findJournalById(journalId);
             if (data.isPresent()) {
                 Journal journal = JournalMapper.INSTANCE.dtoToJournal(data.get());
@@ -277,11 +257,8 @@ public class AccountResource {
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Error invoking clearJournalEntry journalId: %d", journalId),
-                    e.getMessage()
-            );
-            return Response.ok(null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+                    e.getMessage());
+            return Response.serverError().build();
         }
     }
 
