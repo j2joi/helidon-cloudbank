@@ -13,8 +13,8 @@ import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.metrics.annotation.Counted;
 
-import helidon.cloudbank.bankfacade.dto.TransferOperationDto;
 import helidon.cloudbank.bankfacade.svc.BankService;
+import helidon.cloudbank.dto.TransferOperationDto;
 
 @Path("/bank")
 @ApplicationScoped
@@ -39,7 +39,7 @@ public class BankResource {
     LOG.log(INFO, "Validating account and customer id");
 
     // perform validation
-    boolean validated = bankSvc.validateAccount(operation.customerId(),operation.fromAccountId());
+    boolean validated = bankSvc.validateAccount(operation);
 
     if (validated) {
       // start transfer

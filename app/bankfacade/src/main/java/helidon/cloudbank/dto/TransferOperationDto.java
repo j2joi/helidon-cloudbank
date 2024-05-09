@@ -1,4 +1,4 @@
-package helidon.cloudbank.bankfacade.dto;
+package helidon.cloudbank.dto;
 
 import java.math.BigDecimal;
 

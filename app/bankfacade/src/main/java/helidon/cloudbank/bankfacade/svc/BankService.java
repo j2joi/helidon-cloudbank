@@ -14,8 +14,8 @@ import static java.lang.System.Logger.Level.INFO;
 import java.util.List;
 
 import helidon.cloudbank.bankfacade.config.BankServiceProvider;
-import helidon.cloudbank.bankfacade.dto.AccountDto;
-import helidon.cloudbank.bankfacade.dto.TransferOperationDto;
+import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.TransferOperationDto;
 
 public class BankService {
 
@@ -30,18 +30,18 @@ public class BankService {
         this.transferTarget = ClientBuilder.newClient().target(bankSvcProvider.getTransferUrl());
     }
 
-    public boolean validateAccount(long customerId, long accountId) {
+    public boolean validateAccount(TransferOperationDto operation) {
 
-        LOG.log(INFO, "Validating if account {0} belongs to customer {1}", accountId, customerId);
+        LOG.log(INFO, "Validating if account {0} belongs to customer {1}", operation.fromAccountId(), operation.customerId());
 
         List<AccountDto> accountDTOs = accountTarget
-                .path(String.valueOf(customerId))
+                .path(String.valueOf(operation.customerId()))
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .get(new GenericType<List<AccountDto>>() {
                 });
 
         for (AccountDto accountdto : accountDTOs) {
-            if (accountdto.accountId() == accountId)
+            if (accountdto.accountId() == operation.fromAccountId())
                 return true;
         }
         return false;
