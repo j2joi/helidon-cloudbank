@@ -94,27 +94,20 @@ public class AccountResource {
     @GET
     @Path("/account/{accountId}")
     public Response getAccountById(@PathParam("accountId") long accountId) {
-        Optional<AccountDto> accountData = acctService.findAccountById(accountId);
+        Optional<AccountDto> accountData=Optional.empty();
         try {
+            accountData=acctService.findAccountById(accountId);
             logger.log(Logger.Level.INFO,
                     String.format("Invoking getAccountById: %d", accountData.get().accountId())
                     );
-            return accountData.map(account -> Response.ok(
-                    AccountMapper.INSTANCE.toAccount(account),
-                    Response.Status.OK.getReasonPhrase())
-                    .build())
-                    .orElseGet(() -> Response.ok()
-                    .status(Response.Status.NOT_FOUND)
-                    .build());
+            return Response.ok(accountData.get()).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Invoking getAccountById: %d", accountData.get().accountId()),
                     e.getMessage()
             );
-            return Response.ok(
-                    null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+            e.printStackTrace();            
+            return Response.serverError().build();
         }
     }
 
@@ -128,8 +121,9 @@ public class AccountResource {
     @Path("/account/getAccounts/{customerId}")
     public Response getAccountsByCustomerId(@PathParam("customerId") String customerId) {
         try {
+            long accCustomerId=Long.parseLong(customerId.trim());
             List<AccountDto> accountData = new ArrayList<>();
-            accountData.addAll(acctService.findByAccountCustomerId(customerId));
+            accountData.addAll(acctService.findByAccountCustomerId(accCustomerId));
             if (accountData.isEmpty()) {
                 logger.log(Logger.Level.INFO,
                         String.format("Invoking getAccountsByCustomerId: %s and no customer found", customerId)
@@ -139,18 +133,14 @@ public class AccountResource {
             logger.log(Logger.Level.INFO,
                     String.format("Returning all accounts for customerId: %s", customerId)
             );
-            return Response.ok(accountData,
-                    Status.OK.getReasonPhrase())
-                    .build();
+            return Response.ok(accountData).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception encountered retrieving accounts: %s", customerId),
                     e.getMessage()
             );
-            return Response.ok(
-                    null,
-                    Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                    .build();
+            e.printStackTrace();            
+            return Response.serverError().build();
         }
     }
 

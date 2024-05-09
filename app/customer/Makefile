@@ -16,7 +16,7 @@ REMOTE_IMG := $(or $(OCIR_IMG),${REGISTRY_REPO}/${NAMESPACE}/${CONTAINER_IMG})
 IMG_TAG := $(or $(TAG),${GIT_HASH})
 
 APP ?= customer
-CHART_VERSION ? = 0.0.1
+CHART_VERSION ?= 0.0.1
 #Common Makefiles
 include ../../setup/common.mk
 
