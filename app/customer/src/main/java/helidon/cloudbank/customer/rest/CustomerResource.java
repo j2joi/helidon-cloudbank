@@ -83,7 +83,7 @@ public class CustomerResource {
             CustomerDto dto = new CustomerDto(Long.parseLong(id),"","");
             service.deleteCustomer(dto);
             return Response.status(Response.Status.NO_CONTENT).build();
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             return Response.status(Response.Status.NO_CONTENT).build();
         }
     }
