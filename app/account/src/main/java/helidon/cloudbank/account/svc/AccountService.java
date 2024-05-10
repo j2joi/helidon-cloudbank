@@ -84,7 +84,7 @@ public class AccountService {
         return Optional.ofNullable(response);
     }
 
-    public List<AccountDto> findByAccountCustomerId(String customerId) {
+    public List<AccountDto> findByAccountCustomerId(long customerId) {
         TypedQuery<Account> query = entityManager.createNamedQuery("findAcctByCustomerId", Account.class);
         List<Account> acct = query.setParameter("accountCustomerId", customerId).getResultList();
         List<AccountDto> accts = AccountMapper.INSTANCE.toAccountDtos(acct);

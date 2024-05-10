@@ -75,7 +75,12 @@ public class CustomerService {
     public List<AccountDto> findAccountsByCustomer(CustomerDto dto) {
         // TODO
         var sortedAccounts = new ArrayList<AccountDto>();
-        // Get lists from Accounts Service  
+        // Get lists from Accounts Service
+        // RestTemplate restTemplate = new RestTemplate();
+        // String result = restTemplate.getForObject("path", String.class);
+        // JSONObject resultObject = new JSONObject(result);
+        // JSONArray accounts = resultObject.getJSONArray("features");
+        // resultObject. 
         sortedAccounts.sort(Comparator.comparing(AccountDto::openedDate));
         return Collections.unmodifiableList(sortedAccounts);
 
