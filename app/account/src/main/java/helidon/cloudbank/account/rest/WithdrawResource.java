@@ -1,4 +1,11 @@
+// Copyright (c) 2024 Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
+
 package helidon.cloudbank.account.rest;
+
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -7,11 +14,11 @@ import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.lang.System.Logger;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Optional;
 
@@ -20,20 +27,9 @@ import org.eclipse.microprofile.lra.annotation.Compensate;
 import org.eclipse.microprofile.lra.annotation.Complete;
 import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
 import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
-import jakarta.ws.rs.WebApplicationException;
 
-import helidon.cloudbank.account.mapper.AccountMapper;
-import helidon.cloudbank.account.mapper.JournalMapper;
-import helidon.cloudbank.account.model.Account;
-import helidon.cloudbank.account.model.Journal;
 import helidon.cloudbank.account.rest.filters.Log;
-import helidon.cloudbank.account.svc.AccountService;
 import helidon.cloudbank.account.svc.AccountTransferService;
-import helidon.cloudbank.account.svc.JournalService;
-import helidon.cloudbank.dto.AccountDto;
 import helidon.cloudbank.dto.AccountOperationDto;
 import helidon.cloudbank.dto.JournalDto;
 
@@ -44,20 +40,13 @@ public class WithdrawResource {
 
     private static final Logger logger = System.getLogger(WithdrawResource.class.getName());
 
-    // private final AccountService acctsvc;
-    // private final JournalService jrnlsvc;
     private final AccountTransferService service;
 
     @Inject
-    // public WithdrawResource(AccountService acctsvc, JournalService jrnlsvc) {
-    //     this.acctsvc = acctsvc;
-    //     this.jrnlsvc = jrnlsvc;
-    // }
-    public WithdrawResource(AccountTransferService service){
+    public WithdrawResource(AccountTransferService service) {
         this.service = service;
     }
-    
-    // JAXR error handler .  Configure Exceptions  
+
     /**
      * Reduce account balance by given amount and write journal entry re the
      * same. Both actions in same local tx
@@ -71,21 +60,17 @@ public class WithdrawResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Log
     public Response withdraw(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperationDto operation) {
-        // long accountId = operation.account();
-        // BigDecimal withdrawAmount = BigDecimal.valueOf(operation.amount());
-        try{
+        try {
             String slraId = lraId.get().toString();
-            AccountOperationDto txDetails=new AccountOperationDto(operation.amount(),operation.accountId(),slraId);
-            service.withdraw(txDetails).orElseThrow(() -> new WebApplicationException("failed Transaction") );
-            // TODO check if just ok as return is lra protocol expected 
+            AccountOperationDto txDetails = new AccountOperationDto(operation.amount(), operation.accountId(), slraId);
+            service.withdraw(txDetails).orElseThrow(() -> new WebApplicationException("failed Transaction"));
             String[] txId = slraId.split("/");
-            return Response.ok(String.format("txId: %s",txId[txId.length-1])).build();       
-        }catch(Exception e){
+            return Response.ok(String.format("txId: %s", txId[txId.length - 1])).build();
+        } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Operation Details %s", operation),e);
-            return Response.status(Response.Status.BAD_REQUEST.getStatusCode(),e.getMessage()).build();                
-        }        
-        
+                    String.format("Operation Details %s", operation), e);
+            return Response.status(Response.Status.BAD_REQUEST.getStatusCode(), e.getMessage()).build();
+        }
     }
 
     /**
@@ -99,14 +84,14 @@ public class WithdrawResource {
     @Path("/complete")
     @Complete
     @Log
-    public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception{
+    public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
 
         logger.log(Logger.Level.INFO,
                 String.format("Withdraw complete called for LRA %s", lraId));
 
         JournalDto journal = service.getJournalForLRAid(lraId, AccountTransferService.WITHDRAW);
-        // Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
-        journal=journal.withLraState(AccountTransferService.getStatusString(ParticipantStatus.Completed));
+
+        journal = journal.withLraState(AccountTransferService.getStatusString(ParticipantStatus.Completed));
 
         service.saveJournal(journal);
         return Response.ok(ParticipantStatus.Completed.name()).build();
@@ -125,26 +110,23 @@ public class WithdrawResource {
     @Compensate
     @Log
     public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId) {
-        try{
+        try {
             logger.log(Logger.Level.INFO,
-                    String.format("Account withdraw compensate() called for LRA: %s", lraId.get().toString())
-            );
+                    String.format("Account withdraw compensate() called for LRA: %s", lraId.get().toString()));
             AccountOperationDto operation = new AccountOperationDto(lraId.get().toString());
             service.compensate(operation);
             return Response.ok(ParticipantStatus.Compensated.name()).build();
-        }catch(Exception e){
+        } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-            String.format("Failed to compensateWork %s", lraId.get().toString(),e)
-            );
+                    String.format("Failed to compensateWork %s", lraId.get().toString(), e));
             return Response.status(Response.Status.BAD_REQUEST.getStatusCode()).build();
-        }        
+        }
     }
 
     @Log
     public Response status(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId,
             @HeaderParam(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
-        // JournalDto journal = service.getJournalForLRAid(lraId, AccountTransferService.WITHDRAW);
-        // service.status(lraId, AccountTransferService.WITHDRAW);
+
         return Response.ok(service.status(lraId, AccountTransferService.WITHDRAW)).build();
     }
 
@@ -163,9 +145,8 @@ public class WithdrawResource {
     @Log
     public Response afterLRA(@HeaderParam(LRA_HTTP_ENDED_CONTEXT_HEADER) String lraId,
             String status) throws Exception {
-        JournalDto journal = new JournalDto( AccountTransferService.WITHDRAW, lraId, status);                
+        JournalDto journal = new JournalDto(AccountTransferService.WITHDRAW, lraId, status);
         service.afterLRA(journal);
         return Response.ok().build();
     }
-
 }

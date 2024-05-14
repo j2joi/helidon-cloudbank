@@ -1,4 +1,4 @@
-// Copyright (c) 2023, Oracle and/or its affiliates.
+// Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
 
 package helidon.cloudbank.account.model;
@@ -6,7 +6,6 @@ package helidon.cloudbank.account.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import io.helidon.inject.api.Injector.Strategy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,8 +31,6 @@ import jakarta.persistence.Table;
 
 public class Account {
 
-    // @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="account_sequence")
     @SequenceGenerator(name="account_sequence",sequenceName="ACCT_SEQ", allocationSize=1, initialValue=8)

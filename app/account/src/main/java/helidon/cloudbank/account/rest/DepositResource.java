@@ -1,30 +1,12 @@
+// Copyright (c) 2024 Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
+
 package helidon.cloudbank.account.rest;
 
-import java.math.BigDecimal;
-import java.net.URI;
-import java.util.Optional;
-import java.lang.System.Logger;
-
-import helidon.cloudbank.account.mapper.AccountMapper;
-import helidon.cloudbank.account.mapper.JournalMapper;
-import helidon.cloudbank.account.model.Account;
-import helidon.cloudbank.dto.AccountDto;
-import helidon.cloudbank.dto.AccountOperationDto;
-import helidon.cloudbank.dto.JournalDto;
-import org.eclipse.microprofile.lra.annotation.AfterLRA;
-import org.eclipse.microprofile.lra.annotation.Compensate;
-import org.eclipse.microprofile.lra.annotation.Complete;
-import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
-import org.eclipse.microprofile.lra.annotation.Status;
-import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
 
-import helidon.cloudbank.account.svc.AccountService;
-import helidon.cloudbank.account.svc.AccountTransferService;
-import helidon.cloudbank.account.svc.JournalService;
-import helidon.cloudbank.account.model.Journal;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -36,6 +18,21 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import java.lang.System.Logger;
+import java.net.URI;
+import java.util.Optional;
+
+import org.eclipse.microprofile.lra.annotation.AfterLRA;
+import org.eclipse.microprofile.lra.annotation.Compensate;
+import org.eclipse.microprofile.lra.annotation.Complete;
+import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
+import org.eclipse.microprofile.lra.annotation.Status;
+import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
+
+import helidon.cloudbank.account.svc.AccountTransferService;
+import helidon.cloudbank.dto.AccountOperationDto;
+import helidon.cloudbank.dto.JournalDto;
 
 @RequestScoped
 @Path("/deposit")

@@ -1,13 +1,8 @@
+// Copyright (c) 2024 Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
+
 package helidon.cloudbank.account.svc;
 
-import java.util.List;
-import java.util.Optional;
-
-import helidon.cloudbank.account.mapper.AccountMapper;
-import helidon.cloudbank.account.model.Account;
-import helidon.cloudbank.dto.AccountDto;
-import helidon.cloudbank.dto.AccountOperationDto;
-import helidon.cloudbank.dto.JournalDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -18,6 +13,14 @@ import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
 import java.lang.System.Logger;
+import java.util.List;
+import java.util.Optional;
+
+import helidon.cloudbank.account.mapper.AccountMapper;
+import helidon.cloudbank.account.model.Account;
+import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.AccountOperationDto;
+import helidon.cloudbank.dto.JournalDto;
 
 @ApplicationScoped
 public class AccountService {
@@ -63,27 +66,6 @@ public class AccountService {
     public Optional<AccountDto> getAccountById(AccountOperationDto dto) {        
             return findAccountById(dto.accountId());            
     }
-
-    // public Optional<AccountDto> getAccountForAccountId(long accountId) {
-    //     try{
-    //         Optional<AccountDto> account = findAccountById(accountId);
-    //         if (account.isEmpty()) {
-    //             logger.log(Logger.Level.DEBUG,
-    //                     String.format("getAccountForAccountId account notFound: %s", accountId)
-    //             );
-    //             return Optional.empty();
-    //         }
-    //         logger.log(Logger.Level.DEBUG,
-    //                     String.format("getAccountForAccountId account found: %s", account.get())
-    //             );
-    //         return account;
-    //     }catch(NoResultException nre){
-    //         logger.log(Logger.Level.DEBUG,
-    //                     String.format("getAccountForAccountId account Not found: %s",accountId)
-    //             );
-    //     }
-    //     return Optional.empty();    
-    // }
     
     @Transactional(Transactional.TxType.REQUIRED)
     public void saveAccount(AccountDto account) {
@@ -137,7 +119,6 @@ public class AccountService {
     @Transactional(Transactional.TxType.REQUIRED)
     public void save(Account toMerge) {
         entityManager.merge(toMerge);
-        // return null;//TO DO
         logger.log(Logger.Level.DEBUG,String.format("Acount Saved: %s  - ",toMerge));
     }
 }
