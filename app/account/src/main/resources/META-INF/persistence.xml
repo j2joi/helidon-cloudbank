@@ -12,11 +12,16 @@
             <property name="eclipselink.jdbc.native-sql" value="true"/>
             <property name="eclipselink.logging.logger" value="JavaLogger"/>
             <property name="eclipselink.logging.parameters" value="true"/>
-            <property name="eclipselink.weaving" value=""/>
+            <property name="eclipselink.logging.level" value="INFO"/>
+            <property name="eclipselink.weaving" value=""/>            
             <property name="eclipselink.target-database" value="org.eclipse.persistence.platform.database.OraclePlatform"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <property name="eclipselink.logging.level.sql" value="FINEST"/>
+            <!-- <property name="jakarta.persistence.schema-generation.create-script-source" value="META-INF/table.sql" />
+            <property name="jakarta.persistence.schema-generation.drop-script-source" value="META-INF/drop.sql" /> -->
             <property name="jakarta.persistence.sql-load-script-source" value="META-INF/init_script.sql"/>
-            <!-- <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/> -->
-            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+            <!-- <property name="javax.persistence.schema-generation.drop-script-source" value="drop-schema.sql" /> -->
+            <!-- <property name="jakarta.persistence.schema-generation.database.action" value="none"/> -->
         </properties>
     </persistence-unit>
     <persistence-unit name="journal" transaction-type="JTA">
@@ -27,11 +32,12 @@
             <property name="eclipselink.jdbc.native-sql" value="true"/>
             <property name="eclipselink.logging.logger" value="JavaLogger"/>
             <property name="eclipselink.logging.parameters" value="true"/>
+            <property name="eclipselink.logging.level" value="FINEST"/>
             <property name="eclipselink.weaving" value=""/>
             <property name="eclipselink.target-database" value="org.eclipse.persistence.platform.database.OraclePlatform"/>
-            <property name="jakarta.persistence.sql-load-script-source" value="META-INF/init_script.sql"/>
-            <!-- <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/> -->
-            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+            <!-- <property name="jakarta.persistence.sql-load-script-source" value="META-INF/init_script.sql"/> -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <!-- <property name="jakarta.persistence.schema-generation.database.action" value="none"/> -->
         </properties>
     </persistence-unit>
 </persistence>

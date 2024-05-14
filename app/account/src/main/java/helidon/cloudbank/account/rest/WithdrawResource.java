@@ -23,14 +23,18 @@ import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
 import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
+import jakarta.ws.rs.WebApplicationException;
 
 import helidon.cloudbank.account.mapper.AccountMapper;
 import helidon.cloudbank.account.mapper.JournalMapper;
 import helidon.cloudbank.account.model.Account;
 import helidon.cloudbank.account.model.Journal;
+import helidon.cloudbank.account.rest.filters.Log;
 import helidon.cloudbank.account.svc.AccountService;
+import helidon.cloudbank.account.svc.AccountTransferService;
 import helidon.cloudbank.account.svc.JournalService;
 import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.AccountOperationDto;
 import helidon.cloudbank.dto.JournalDto;
 
 @Path("/withdraw")
@@ -38,19 +42,22 @@ import helidon.cloudbank.dto.JournalDto;
 // @ApplicationScoped
 public class WithdrawResource {
 
-    public static final String WITHDRAW = "WITHDRAW";
     private static final Logger logger = System.getLogger(WithdrawResource.class.getName());
 
-    private final AccountService acctsvc;
-    private final JournalService jrnlsvc;
+    // private final AccountService acctsvc;
+    // private final JournalService jrnlsvc;
+    private final AccountTransferService service;
 
     @Inject
-    public WithdrawResource(AccountService acctsvc, JournalService jrnlsvc) {
-
-        this.acctsvc = acctsvc;
-        this.jrnlsvc = jrnlsvc;
+    // public WithdrawResource(AccountService acctsvc, JournalService jrnlsvc) {
+    //     this.acctsvc = acctsvc;
+    //     this.jrnlsvc = jrnlsvc;
+    // }
+    public WithdrawResource(AccountTransferService service){
+        this.service = service;
     }
-
+    
+    // JAXR error handler .  Configure Exceptions  
     /**
      * Reduce account balance by given amount and write journal entry re the
      * same. Both actions in same local tx
@@ -62,63 +69,23 @@ public class WithdrawResource {
     @POST
     @LRA(value = LRA.Type.MANDATORY, end = false)
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response withdraw(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperation operation) {
-        long accountId = operation.account();
-        BigDecimal withdrawAmount = BigDecimal.valueOf(operation.amount());
-
-        String slraId = lraId.get().toString();
-        logger.log(Logger.Level.INFO,
-                String.format("Action %s: Withdrawing $%s from %s", slraId, withdrawAmount, accountId));
-
-        Optional<AccountDto> account = acctsvc.getAccountForAccountId(accountId);
-        if (account.isEmpty()) {
-            logger.log(Logger.Level.INFO,
-                    String.format("Withdraw failed: Account %s does not exist.", accountId));
-            JournalDto jrnlDto = JournalMapper.INSTANCE.journalToJournalDto(
-                    new Journal(
-                        WITHDRAW,
-                        accountId,
-                        BigDecimal.ZERO,
-                        slraId,
-                        JournalService.getStatusString(ParticipantStatus.Active)));
-            jrnlsvc.save(jrnlDto);
-            return Response.ok("Withdraw failed: account does not exist").build();
-        }
-
-        if (account.get().accountBalance().compareTo(withdrawAmount) < 0) {
-            logger.log(Logger.Level.INFO,
-                    String.format("Insufficient funds in account %s.", accountId));
-            JournalDto jrnlDto = JournalMapper.INSTANCE.journalToJournalDto(
-                    new Journal(
-                            WITHDRAW,
-                            accountId,
-                            BigDecimal.ZERO,
-                            slraId,
-                            JournalService.getStatusString(ParticipantStatus.Active)));
-            jrnlsvc.save(jrnlDto);
-            return Response.ok("withdraw failed: insufficient funds").build();
-        }
-        logger.log(Logger.Level.INFO,
-                String.format("Origin account current balance: %s, new balance: %s",
-                account.get().accountBalance(),
-                (account.get().accountBalance().subtract(withdrawAmount))
-                )
-        );
-
-        Account acct = AccountMapper.INSTANCE.toAccount(account.get());
-        acct.setAccountBalance(account.get().accountBalance().subtract(withdrawAmount));
-
-        acctsvc.saveAccount(AccountMapper.INSTANCE.toAccountDto(acct));
-
-        jrnlsvc.saveAndFlush(
-                JournalMapper.INSTANCE.journalToJournalDto(
-                    new Journal(
-                        WITHDRAW,
-                        accountId,
-                        withdrawAmount,
-                        slraId,
-                        JournalService.getStatusString(ParticipantStatus.Active))));
-        return Response.ok("withdraw succeeded").build();
+    @Log
+    public Response withdraw(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperationDto operation) {
+        // long accountId = operation.account();
+        // BigDecimal withdrawAmount = BigDecimal.valueOf(operation.amount());
+        try{
+            String slraId = lraId.get().toString();
+            AccountOperationDto txDetails=new AccountOperationDto(operation.amount(),operation.accountId(),slraId);
+            service.withdraw(txDetails).orElseThrow(() -> new WebApplicationException("failed Transaction") );
+            // TODO check if just ok as return is lra protocol expected 
+            String[] txId = slraId.split("/");
+            return Response.ok(String.format("txId: %s",txId[txId.length-1])).build();       
+        }catch(Exception e){
+            logger.log(Logger.Level.ERROR,
+                    String.format("Operation Details %s", operation),e);
+            return Response.status(Response.Status.BAD_REQUEST.getStatusCode(),e.getMessage()).build();                
+        }        
+        
     }
 
     /**
@@ -131,16 +98,17 @@ public class WithdrawResource {
     @PUT
     @Path("/complete")
     @Complete
-    public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
+    @Log
+    public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception{
 
         logger.log(Logger.Level.INFO,
                 String.format("Withdraw complete called for LRA %s", lraId));
 
-        JournalDto journal = jrnlsvc.getJournalForLRAid(lraId, WITHDRAW);
-        Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
-        jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Completed));
+        JournalDto journal = service.getJournalForLRAid(lraId, AccountTransferService.WITHDRAW);
+        // Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
+        journal=journal.withLraState(AccountTransferService.getStatusString(ParticipantStatus.Completed));
 
-        jrnlsvc.save(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
+        service.saveJournal(journal);
         return Response.ok(ParticipantStatus.Completed.name()).build();
     }
 
@@ -155,35 +123,29 @@ public class WithdrawResource {
     @PUT
     @Path("/compensate")
     @Compensate
-    public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId)
-            throws Exception {
-
-        logger.log(Logger.Level.INFO,
-                String.format("Account withdraw compensate() called for LRA: %s", lraId.get().toString())
-        );
-
-        JournalDto journal = jrnlsvc.getJournalForLRAid(lraId.get().toString(), WITHDRAW);
-        Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(journal);
-        Optional<AccountDto> account = acctsvc.getAccountForAccountId(journal.accountId());
-        if (account.isPresent()) {
-
-            jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Compensating));
-            Account acct = AccountMapper.INSTANCE.toAccount(account.get());
-            acct.setAccountBalance(
-                    acct.getAccountBalance().add(journal.journalAmount()));
-
-            acctsvc.saveAccount(AccountMapper.INSTANCE.toAccountDto(acct));
-        }
-        jrnl.setLraState(JournalService.getStatusString(ParticipantStatus.Compensated));
-
-        jrnlsvc.save(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
-        return Response.ok(ParticipantStatus.Compensated.name()).build();
+    @Log
+    public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId) {
+        try{
+            logger.log(Logger.Level.INFO,
+                    String.format("Account withdraw compensate() called for LRA: %s", lraId.get().toString())
+            );
+            AccountOperationDto operation = new AccountOperationDto(lraId.get().toString());
+            service.compensate(operation);
+            return Response.ok(ParticipantStatus.Compensated.name()).build();
+        }catch(Exception e){
+            logger.log(Logger.Level.ERROR,
+            String.format("Failed to compensateWork %s", lraId.get().toString(),e)
+            );
+            return Response.status(Response.Status.BAD_REQUEST.getStatusCode()).build();
+        }        
     }
 
+    @Log
     public Response status(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId,
             @HeaderParam(LRA_HTTP_PARENT_CONTEXT_HEADER) String parentLRA) throws Exception {
-
-        return Response.ok(jrnlsvc.status(lraId, WITHDRAW)).build();
+        // JournalDto journal = service.getJournalForLRAid(lraId, AccountTransferService.WITHDRAW);
+        // service.status(lraId, AccountTransferService.WITHDRAW);
+        return Response.ok(service.status(lraId, AccountTransferService.WITHDRAW)).build();
     }
 
     /**
@@ -198,15 +160,12 @@ public class WithdrawResource {
     @Path("/after")
     @Consumes("text/plain")
     @AfterLRA
+    @Log
     public Response afterLRA(@HeaderParam(LRA_HTTP_ENDED_CONTEXT_HEADER) String lraId,
             String status) throws Exception {
-        logger.log(Logger.Level.INFO,String.format("After LRA Called: %s", lraId));
-
-        jrnlsvc.afterLRA(lraId, status, WITHDRAW);
-        return Response.ok("").build();
+        JournalDto journal = new JournalDto( AccountTransferService.WITHDRAW, lraId, status);                
+        service.afterLRA(journal);
+        return Response.ok().build();
     }
 
-    public record AccountOperation(long amount, long account) {
-
-    }
 }

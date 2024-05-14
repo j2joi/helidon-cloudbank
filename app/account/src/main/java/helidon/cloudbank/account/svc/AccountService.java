@@ -6,10 +6,12 @@ import java.util.Optional;
 import helidon.cloudbank.account.mapper.AccountMapper;
 import helidon.cloudbank.account.model.Account;
 import helidon.cloudbank.dto.AccountDto;
+import helidon.cloudbank.dto.AccountOperationDto;
 import helidon.cloudbank.dto.JournalDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
@@ -21,6 +23,7 @@ import java.lang.System.Logger;
 public class AccountService {
 
     private static final Logger logger = System.getLogger(AccountService.class.getName());
+    
     @PersistenceContext(unitName = "account")
     private EntityManager entityManager;
 
@@ -29,43 +32,64 @@ public class AccountService {
 
     }
 
-    public AccountDto saveAndFlush(AccountDto acctDto) {
-
-        entityManager.persist(AccountMapper.INSTANCE.toAccount(acctDto));
+    public AccountDto createNewAccount(AccountDto acctDto) {
+        Account account = AccountMapper.INSTANCE.toAccount(acctDto);
+        account.setAccountOpenedDate(new java.sql.Date((new java.util.Date()).getTime()));
+        entityManager.persist(account);
         entityManager.flush();
+        logger.log(Logger.Level.INFO,
+            String.format("New Account persisted: %s",acctDto)
+        );
+        acctDto=AccountMapper.INSTANCE.toAccountDto(account);
         return acctDto;
 
     }
 
-    public Optional<AccountDto> getAccountForJournal(JournalDto journal) throws Exception {
-        Optional<AccountDto> account = findAccountById(journal.accountId());
-        if (account.isEmpty()) {
-            logger.log(Logger.Level.ERROR,
-                    String.format("getAccountForJournal account is empty: %d", journal.accountId())
-            );
-            throw new Exception("Invalid accountName:" + journal.accountId());
-        }
-        return Optional.of(account.get());
-    }
-
-    public Optional<AccountDto> getAccountForAccountId(long accountId) {
-        Optional<AccountDto> account = findAccountById(accountId);
-        if (account.isEmpty()) {
-            logger.log(Logger.Level.ERROR,
-                    String.format("getAccountForAccountId account is empty: %d", accountId)
-            );
-            return null;
-        }
-        return Optional.of(account.get());
-    }
-
-    public void saveAccount(AccountDto account) {
+    @Transactional(Transactional.TxType.REQUIRED)
+    public AccountDto saveAndFlush(AccountDto acctDto) {
+        entityManager.persist(AccountMapper.INSTANCE.toAccount(acctDto));
+        entityManager.flush();
         logger.log(Logger.Level.INFO,
-                String.format("saveAccount: %s, balance: %s",
-                        account. accountId(),
-                        account.accountBalance())
+            String.format("New Account persisted: %s",acctDto)
         );
-        save(account);
+        return acctDto;
+
+    }
+
+    public Optional<AccountDto> getAccountForJournal(JournalDto journal) {
+        return findAccountById(journal.accountId());         
+    }
+
+    public Optional<AccountDto> getAccountById(AccountOperationDto dto) {        
+            return findAccountById(dto.accountId());            
+    }
+
+    // public Optional<AccountDto> getAccountForAccountId(long accountId) {
+    //     try{
+    //         Optional<AccountDto> account = findAccountById(accountId);
+    //         if (account.isEmpty()) {
+    //             logger.log(Logger.Level.DEBUG,
+    //                     String.format("getAccountForAccountId account notFound: %s", accountId)
+    //             );
+    //             return Optional.empty();
+    //         }
+    //         logger.log(Logger.Level.DEBUG,
+    //                     String.format("getAccountForAccountId account found: %s", account.get())
+    //             );
+    //         return account;
+    //     }catch(NoResultException nre){
+    //         logger.log(Logger.Level.DEBUG,
+    //                     String.format("getAccountForAccountId account Not found: %s",accountId)
+    //             );
+    //     }
+    //     return Optional.empty();    
+    // }
+    
+    @Transactional(Transactional.TxType.REQUIRED)
+    public void saveAccount(AccountDto account) {
+        Account toMerge = AccountMapper.INSTANCE.toAccount(account);
+        logger.log(Logger.Level.DEBUG,String.format("savingAccount: %s",toMerge));
+        save(toMerge);
     }
 
 
@@ -78,8 +102,20 @@ public class AccountService {
     }
 
     public Optional<AccountDto> findAccountById(long accountId) {
+        try {
+            TypedQuery<Account> query = entityManager.createNamedQuery("findAcctById", Account.class);
+            Account acct = query.setParameter("accountId", accountId).getSingleResult();
+            AccountDto response = AccountMapper.INSTANCE.toAccountDto(acct);
+            return Optional.ofNullable(response);
+        }catch(NoResultException nre){
+            return Optional.empty();
+        }
+    }
+    
+
+    public Optional<AccountDto> findAccountById(JournalDto accountDto) {
         TypedQuery<Account> query = entityManager.createNamedQuery("findAcctById", Account.class);
-        Account acct = query.setParameter("accountId", accountId).getSingleResult();
+        Account acct = query.setParameter("accountId",accountDto.accountId()).getSingleResult();
         AccountDto response = AccountMapper.INSTANCE.toAccountDto(acct);
         return Optional.ofNullable(response);
     }
@@ -99,8 +135,9 @@ public class AccountService {
 
 
     @Transactional(Transactional.TxType.REQUIRED)
-    public void save(AccountDto account) {
-        entityManager.merge(AccountMapper.INSTANCE.toAccount(account));
+    public void save(Account toMerge) {
+        entityManager.merge(toMerge);
         // return null;//TO DO
+        logger.log(Logger.Level.DEBUG,String.format("Acount Saved: %s  - ",toMerge));
     }
 }

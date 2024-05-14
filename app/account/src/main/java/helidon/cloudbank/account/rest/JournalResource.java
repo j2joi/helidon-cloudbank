@@ -40,21 +40,33 @@ public class JournalResource {
     @POST
     @Path("/account/journal")
     @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
+    // @Produces(MediaType.APPLICATION_JSON)
     public Response postSimpleJournalEntry(JournalDto journalEntry) {
+        // try {
+        //     logger.log(Logger.Level.INFO,
+        //             String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()));
+        //     JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
+        //     Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
+        //     return Response.ok(jrnl,
+        //             Status.CREATED.getReasonPhrase())
+        //             .build();
+        // } catch (Exception e) {
+        //     logger.log(Logger.Level.ERROR,
+        //             String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()),
+        //             e.getMessage());
+        //     return Response.serverError().build();
+        // }
         try {
-            logger.log(Logger.Level.INFO,
-                    String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()));
-            JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
-            Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
-            return Response.ok(jrnl,
+            Optional<JournalDto> newJournalEntry = jrnlService.saveAndFlush(journalEntry);
+            return Response.ok(newJournalEntry.get(),
                     Status.CREATED.getReasonPhrase())
                     .build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Invoking postSimpleJournalEntry - journalId: %d", journalEntry.journalId()),
-                    e.getMessage());
-            return Response.serverError().build();
+                    String.format("Exception: Invoking postSimpleJournalEntry - journalId: %s", journalEntry),e);
+            return Response.status(Response.Status.BAD_REQUEST.getStatusCode(),
+                    e.getMessage())
+                    .build();
         }
     }
 
@@ -82,23 +94,32 @@ public class JournalResource {
         try {
             logger.log(Logger.Level.INFO,
                     String.format("Invoking clearJournalEntry - journalId: %d", journalId));
-            Optional<JournalDto> data = jrnlService.findJournalById(journalId);
-            if (data.isPresent()) {
-                JournalDto newJournalEntry = data.get();
-                Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
-                jrnl.setJournalType("DEPOSIT");
-                jrnlService.saveAndFlush(INSTANCE.journalToJournalDto(jrnl));
-                return Response.ok(JournalMapper.INSTANCE.dtoToJournal(newJournalEntry),
-                        Status.OK.getReasonPhrase())
-                        .build();
-            } else {
-                return Response.accepted(new Journal()).build();
+            // Optional<JournalDto> data = jrnlService.findJournalById(journalId);
+            // if (data.isPresent()) {
+            //     JournalDto newJournalEntry = data.get();
+            //     Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
+            //     jrnl.setJournalType("DEPOSIT");
+            //     jrnlService.saveAndFlush(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
+            //     return Response.ok(JournalMapper.INSTANCE.dtoToJournal(newJournalEntry),
+            //             Status.OK.getReasonPhrase())
+            //             .build();
+            // } else {
+            //     return Response.accepted(new Journal()).build();
+            // }
+            JournalDto dto = jrnlService.clearJournalEntry(journalId);
+            if (dto.journalId() != 0L){
+               return  Response.ok(JournalMapper.INSTANCE.dtoToJournal(dto),
+                           Status.OK.getReasonPhrase())
+                           .build();    
             }
+            return Response.accepted(dto).build();
         } catch (Exception e) {
             logger.log(Logger.Level.INFO,
                     String.format("Error invoking clearJournalEntry - journalId: %d", journalId),
                     e.getMessage());
-            return Response.serverError().build();
+            // return Response.serverError().build();
+            return Response.ok().status(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(),Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    .build();
         }
     }
 }

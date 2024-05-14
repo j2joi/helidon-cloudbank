@@ -16,7 +16,9 @@ import java.util.List;
 import helidon.cloudbank.bankfacade.config.BankServiceProvider;
 import helidon.cloudbank.dto.AccountDto;
 import helidon.cloudbank.dto.TransferOperationDto;
+import jakarta.enterprise.context.ApplicationScoped;
 
+@ApplicationScoped
 public class BankService {
 
     private static final System.Logger LOG = System.getLogger(BankService.class.getName());
@@ -32,13 +34,9 @@ public class BankService {
 
     public boolean validateAccount(TransferOperationDto operation) {
 
-        LOG.log(INFO, "Validating if account {0} belongs to customer {1}", operation.fromAccountId(), operation.customerId());
+        LOG.log(DEBUG, "Validating if account {0} belongs to customer {1}", operation.fromAccountId(), operation.customerId());
 
-        List<AccountDto> accountDTOs = accountTarget
-                .path(String.valueOf(operation.customerId()))
-                .request(MediaType.APPLICATION_JSON_TYPE)
-                .get(new GenericType<List<AccountDto>>() {
-                });
+        List<AccountDto> accountDTOs=customerAccounts(operation.customerId());
 
         for (AccountDto accountdto : accountDTOs) {
             if (accountdto.accountId() == operation.fromAccountId())
@@ -47,14 +45,25 @@ public class BankService {
         return false;
     }
 
-    public Response transfer(TransferOperationDto operation) {
+    public List<AccountDto> customerAccounts(long customerId){
+        LOG.log(DEBUG, "Found Accounts: "+customerId);
+        List<AccountDto> accountDTOs = accountTarget
+        .path(String.valueOf(customerId))
+        .request(MediaType.APPLICATION_JSON_TYPE)
+        .get(new GenericType<List<AccountDto>>() {
+        });
+        LOG.log(DEBUG, "Found Accounts: "+accountDTOs);
+        return accountDTOs;
+    }
 
+    public String transfer(TransferOperationDto operation) {
+        // Return a response code instead of no Content.
+        LOG.log(DEBUG, "About to initiate a Tr: "+operation);
         Response transferRes;
-
         transferRes = transferTarget
                 .request()
                 .put(Entity.entity(operation, MediaType.APPLICATION_JSON_TYPE));
-
+        LOG.log(INFO, "Transfer Result:  "+transferRes);
         if (transferRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
             throw new WebApplicationException(Response.status(transferRes.getStatusInfo().getStatusCode())
                     .tag("Transfer failed.")
@@ -63,7 +72,26 @@ public class BankService {
 
         LOG.log(DEBUG, "Transfer of {0} from {1} to {2} succeeded", operation.amount(), operation.fromAccountId(),
                 operation.toAccountId());
-        return Response.noContent().build();
+        return transferRes.getEntity().toString();
     }
+
+    // public Response login(TransferOperationDto operation) {
+
+    //     Response transferRes;
+
+    //     transferRes = transferTarget
+    //             .request()
+    //             .put(Entity.entity(operation, MediaType.APPLICATION_JSON_TYPE));
+
+    //     if (transferRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+    //         throw new WebApplicationException(Response.status(transferRes.getStatusInfo().getStatusCode())
+    //                 .tag("Transfer failed.")
+    //                 .build());
+    //     }
+
+    //     LOG.log(DEBUG, "Transfer of {0} from {1} to {2} succeeded", operation.amount(), operation.fromAccountId(),
+    //             operation.toAccountId());
+    //     return Response.noContent().build();
+    // }    
 
 }

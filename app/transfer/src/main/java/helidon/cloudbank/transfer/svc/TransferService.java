@@ -8,6 +8,8 @@ import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import static java.lang.System.Logger.Level.DEBUG;
 import static java.lang.System.Logger.Level.INFO;
 import java.math.BigDecimal;
@@ -17,6 +19,7 @@ import helidon.cloudbank.transfer.config.TransferProvider;
 import helidon.cloudbank.transfer.dto.AccountOperationDto;
 import helidon.cloudbank.transfer.dto.TransferOperationDto;
 
+@ApplicationScoped
 public class TransferService {
 
     private static final System.Logger LOG = System.getLogger(TransferService.class.getName());
@@ -33,7 +36,7 @@ public class TransferService {
 
     public void startTransfer(URI lraId, TransferOperationDto operation) {
 
-        LOG.log(INFO, "Starting new LRA/transfer Id: {0}", lraId);
+        LOG.log(INFO, "Service: start Transfer LRA/transfer Id: {0}", lraId);
 
         // perform the transfer
         withdraw(operation.fromAccountId(), operation.amount());
@@ -55,7 +58,7 @@ public class TransferService {
 
         if (withdrawRes.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
             throw new WebApplicationException(Response.status(withdrawRes.getStatusInfo().getStatusCode())
-                    .tag("Withdrawal failed.")
+                    .tag("TS - Withdrawal failed.")
                     .build());
         }
 

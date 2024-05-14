@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bankfacade.fullname" . }}-bankfacade
+  labels:
+    app: bankfacade
+  {{- include "bankfacade.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.bankfacade.type }}
+  selector:
+    app: bankfacade
+  {{- include "bankfacade.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.bankfacade.ports | toYaml | nindent 2 }}

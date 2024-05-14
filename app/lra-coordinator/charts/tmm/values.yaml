@@ -20,9 +20,9 @@ tmmConfiguration:
   # The generated TmmURL may look like ${tmmExternalURL.protocol}://${tmmExternalURL.host}:{tmmExternalURL.port}/api/v1/xa-transaction/${TXID}
   tmmExternalURL:
     #The protocol allowed at the Ingress Gateway. Must be one of - http or https
-    protocol:
+    protocol: http
     #The external host name or IP address of the Ingress Gateway
-    host:
+    host: lra-coordinator-svc
     #The port of the Ingress Gateway. Example 80 for http or 443 for https
     port: 9000
   lraCoordinator:

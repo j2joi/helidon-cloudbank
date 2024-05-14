@@ -39,6 +39,12 @@ spec:
             secretKeyRef:
               key: url
               name: {{ include "account.fullname" . }}-cloudbank-atp
+        - name: mp.lra.coordinator.url
+          value: {{ .Values.account.backend.lra.coordinator }} 
+        - name: mp.lra.propagation.active
+          value: {{ .Values.account.backend.lra.propagation | quote }} 
+        - name: mp.lra.participant.url
+          value: {{ .Values.account.backend.lra.participant }}       
         image: {{ .Values.account.account.image.repository }}:{{ .Values.account.account.image.tag| default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.account.account.imagePullPolicy }}
         name: account

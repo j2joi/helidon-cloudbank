@@ -1,0 +1,13 @@
+reactui:  
+  image:
+    repository: cloudbank/reactui
+    tag: latest
+  imagePullPolicy: IfNotPresent
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 3000
+  replicas: 1
+  type: ClusterIP
+backend:
+  accountEndpoint: "http://account:8080/api/v1"

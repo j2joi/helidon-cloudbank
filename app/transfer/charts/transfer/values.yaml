@@ -11,3 +11,11 @@ transfer:
       tag: 56acd84
     imagePullPolicy: Always
   type: ClusterIP
+  backend:
+    lra:
+      participant: http://cloudbank-transfer-module-transfer:8080
+      propagation: true
+      coordinator: http://lra-coordinator-svc:9000/api/v1/lra-coordinator
+    deposit:  http://cloudbank-account-module-account:8080/deposit
+    withdraw: http://cloudbank-account-module-account:8080/withdraw
+

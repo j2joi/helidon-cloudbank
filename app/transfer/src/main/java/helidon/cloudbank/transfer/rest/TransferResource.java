@@ -62,13 +62,14 @@ public class TransferResource {
     public Response createTransfer(@HeaderParam(LRA.LRA_HTTP_CONTEXT_HEADER) URI lraId, TransferOperationDto operation)
             throws InterruptedException {
 
-        LOG.log(INFO, "Starting new LRA/transfer Id: {0}", lraId);
+        LOG.log(INFO, "Starting new LRA/transfer Id: {0}. Operation Details: {1}", lraId,operation);
 
         // perform the transfer
         transferSvc.startTransfer(lraId, operation);
 
         LOG.log(DEBUG, "Transfer of {0} from {1} to {2} succeeded", operation.amount(),operation.fromAccountId(),operation.toAccountId());
-        return Response.noContent().build();
+        String[] txId = lraId.toString().split("/");
+        return Response.ok(String.format("txId: %s",txId[txId.length-1])).build();
     }
 
     @Compensate

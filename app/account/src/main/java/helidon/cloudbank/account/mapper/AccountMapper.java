@@ -22,7 +22,8 @@ public interface AccountMapper {
             @Mapping(source = "accountName", target = "accountName"),
             @Mapping(source = "accountOpenedDate", target = "accountOpenedDate"),
             @Mapping(source = "accountOtherDetails", target = "accountOtherDetails"),
-            @Mapping(source = "accountType", target = "accountType")
+            @Mapping(source = "accountType", target = "accountType"),
+            @Mapping(target = "withBalance", ignore=true)
     })
     AccountDto toAccountDto(Account account);
 

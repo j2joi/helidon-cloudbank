@@ -1,0 +1,29 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: {{ include "reactui.fullname" . }}
+  labels:
+  {{- include "reactui.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.reactui.replicas }}
+  selector:
+    matchLabels:
+      app: reactui
+    {{- include "reactui.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: reactui
+        version: v1
+      {{- include "reactui.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: reactui
+        env:
+        - name: REACT_APP_API_EP
+          value: {{ .Values.backend.accountEndpoint }}
+        image: {{ .Values.reactui.image.repository }}:{{ .Values.reactui.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.reactui.imagePullPolicy }}        
+        ports:
+        - containerPort: 3000
+        resources: {}

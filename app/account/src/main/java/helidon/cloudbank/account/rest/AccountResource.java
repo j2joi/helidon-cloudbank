@@ -55,38 +55,60 @@ public class AccountResource {
         return acctService.findAll();
     }
 
+    // /**
+    //  * Create an account.
+    //  *
+    //  * @param acctDto
+    //  * @param uriInfo
+    //  * @return Http Status Code
+    //  */
+    // @POST
+    // @Path("/account")
+    // @Consumes(MediaType.APPLICATION_JSON)
+    // @Produces(MediaType.APPLICATION_JSON)
+    // public Response createAccount(AccountDto acctDto, @Context UriInfo uriInfo) {
+    //     AccountDto newAccount = acctService.saveAndFlush(acctDto);
+    //     logger.log(Logger.Level.INFO, String.format("Create Account %d: ", newAccount.accountId()));
+    //     try {
+
+    //         URI location = ClientBuilder
+    //                 .newClient()
+    //                 .target(uriInfo.getAbsolutePath())
+    //                 .path("/{id}")
+    //                 .queryParam("id", newAccount.accountId())
+    //                 .getUri();
+    //         return Response.created(location).build();
+    //     } catch (Exception e) {
+    //         logger.log(Logger.Level.ERROR,
+    //                 String.format("Exception Creating Account: %d", newAccount.accountId()),
+    //                 e.getMessage());
+    //         return Response.serverError().build();
+
+    //     }
+    // }
+
     /**
      * Create an account.
      *
      * @param acctDto
-     * @param uriInfo
      * @return Http Status Code
      */
     @POST
     @Path("/account")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createAccount(AccountDto acctDto, @Context UriInfo uriInfo) {
-        AccountDto newAccount = acctService.saveAndFlush(acctDto);
-        logger.log(Logger.Level.INFO, String.format("Create Account %d: ", newAccount.accountId()));
+    public Response createAccount(AccountDto acctDto) {
+        logger.log(Logger.Level.INFO, String.format("Create Account: %s", acctDto));
         try {
-
-            URI location = ClientBuilder
-                    .newClient()
-                    .target(uriInfo.getAbsolutePath())
-                    .path("/{id}")
-                    .queryParam("id", newAccount.accountId())
-                    .getUri();
-            return Response.created(location).build();
+            acctService.saveAndFlush(acctDto);
+            return Response.ok().build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Exception Creating Account: %d", newAccount.accountId()),
+                    String.format("Exception Creating Account: %s", acctDto),
                     e.getMessage());
-            return Response.serverError().build();
-
+            return Response.status(Response.Status.BAD_REQUEST).build();
         }
     }
-
     /**
      * Find an account by Account Id.
      *
@@ -98,10 +120,7 @@ public class AccountResource {
     public Response getAccountById(@PathParam("accountId") long accountId) {
         Optional<AccountDto> accountData=Optional.empty();
         try {
-            accountData=acctService.findAccountById(accountId);
-            logger.log(Logger.Level.INFO,
-                    String.format("Invoking getAccountById: %d", accountData.get().accountId())
-                    );
+            accountData=acctService.findAccountById(accountId);            
             return Response.ok(accountData.get()).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
@@ -122,12 +141,12 @@ public class AccountResource {
     @GET
     @Path("/account/getAccounts/{customerId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getAccountsByCustomerId(@PathParam("customerId") String customerId) {
+    public Response getAccountsByCustomerId(@PathParam("customerId") long customerId) {
         try {
-            //TODO auto cast metho param String to long customerId
-            long accCustomerId=Long.parseLong(customerId.trim());
+            // //TODO auto cast metho param String to long customerId
+            // long accCustomerId=Long.parseLong(customerId.trim());
             List<AccountDto> accountData = new ArrayList<>();
-            accountData.addAll(acctService.findByAccountCustomerId(accCustomerId));
+            accountData.addAll(acctService.findByAccountCustomerId(customerId));
             if (accountData.isEmpty()) {
                 logger.log(Logger.Level.INFO,
                         String.format("Invoking getAccountsByCustomerId: %s and no customer found", customerId));
@@ -189,13 +208,15 @@ public class AccountResource {
             if (transactions.isEmpty()) {
                 logger.log(Logger.Level.WARNING,
                         String.format("Invoking getTransactions for accountId: %d", accountId));
-                return Response.status(Response.Status.NO_CONTENT).build();
+                return Response.status(Response.Status.NO_CONTENT).build();                
             }
-            return Response.ok(transactions, Response.Status.OK.getReasonPhrase()).build();
+            // return Response.ok(transactions, Response.Status.OK.getReasonPhrase()).build();
+            return Response.ok(transactions).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Exception getTransactions for accountId: %d", accountId));
-            return Response.serverError().build();
+                    String.format("Exception getTransactions for accountId: %d", accountId),e.getMessage());
+            e.printStackTrace();
+            return Response.noContent().build();
         }
     }
 
@@ -212,13 +233,16 @@ public class AccountResource {
     public Response postSimpleJournalEntry(JournalDto journalEntry) {
         try {
             logger.log(Logger.Level.INFO,
-                    String.format("Invoking postSimpleJournalEntry: %d", journalEntry.journalId()));
-            JournalDto newJournalEntry = jrnlService.saveAndFlush(journalEntry);
-            return Response.ok(newJournalEntry, Response.Status.CREATED.getReasonPhrase()).build();
+                    String.format("Invoking postSimpleJournalEntry: %s", journalEntry));
+            Optional<JournalDto> newJournalEntry = jrnlService.saveAndFlush(journalEntry);
+            return Response.ok(newJournalEntry.get()).status(Response.Status.CREATED.getStatusCode(), Response.Status.CREATED.getReasonPhrase()).build();
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
-                    String.format("Error in postSimpleJournalEntry: %d", journalEntry.journalId()));
-            return Response.serverError().build();
+                    String.format("Error in postSimpleJournalEntry: %s ", journalEntry));
+            // return Response.serverError().build();
+            return Response.status(
+                    Response.Status.BAD_REQUEST.getStatusCode(),e.getMessage())
+                    .build();
         }
     }
 
@@ -245,25 +269,33 @@ public class AccountResource {
     public Response clearJournalEntry(@PathParam("journalId") long journalId) {
         try {
             logger.log(Logger.Level.INFO,
-                    String.format("Invoking clearJournalEntry journalId: %d", journalId));
-            Optional<JournalDto> data = jrnlService.findJournalById(journalId);
-            if (data.isPresent()) {
-                Journal journal = JournalMapper.INSTANCE.dtoToJournal(data.get());
-                journal.setJournalType(Journal.DEPOSIT);
-                JournalDto newJournalEntry = JournalMapper.INSTANCE.journalToJournalDto(journal);
-                jrnlService.saveAndFlush(newJournalEntry);
-                return Response.ok(newJournalEntry,
-                        Status.OK.getReasonPhrase())
-                        .build();
-            } else {
-                return Response.accepted(new Journal())
-                        .build();
+                    String.format("Invoking clearJournalEntry - journalId: %d", journalId));
+            // Optional<JournalDto> data = jrnlService.findJournalById(journalId);
+            // if (data.isPresent()) {
+            //     JournalDto newJournalEntry = data.get();
+            //     Journal jrnl = JournalMapper.INSTANCE.dtoToJournal(newJournalEntry);
+            //     jrnl.setJournalType("DEPOSIT");
+            //     jrnlService.saveAndFlush(JournalMapper.INSTANCE.journalToJournalDto(jrnl));
+            //     return Response.ok(JournalMapper.INSTANCE.dtoToJournal(newJournalEntry),
+            //             Status.OK.getReasonPhrase())
+            //             .build();
+            // } else {
+            //     return Response.accepted(new Journal()).build();
+            // }
+            JournalDto dto = jrnlService.clearJournalEntry(journalId);
+            if (dto.journalId() != 0L){
+               return  Response.ok(JournalMapper.INSTANCE.dtoToJournal(dto),
+                           Status.OK.getReasonPhrase())
+                           .build();    
             }
+            return Response.accepted(dto).build();
         } catch (Exception e) {
-            logger.log(Logger.Level.ERROR,
-                    String.format("Error invoking clearJournalEntry journalId: %d", journalId),
+            logger.log(Logger.Level.INFO,
+                    String.format("Error invoking clearJournalEntry - journalId: %d", journalId),
                     e.getMessage());
-            return Response.serverError().build();
+            // return Response.serverError().build();
+            return Response.ok().status(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(),Response.Status.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                    .build();
         }
     }
 

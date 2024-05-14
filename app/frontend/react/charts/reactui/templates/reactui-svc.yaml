@@ -1,0 +1,12 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: {{ include "reactui.fullname" . }}-reactui
+  labels:
+  {{- include "reactui.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.reactui.type }}
+  selector:
+  {{- include "reactui.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.reactui.ports | toYaml | nindent 2 }}

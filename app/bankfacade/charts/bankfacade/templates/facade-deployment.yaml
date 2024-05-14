@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bankfacade.fullname" . }}-bankfacade
+  labels:
+  {{- include "bankfacade.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.bankfacade.replicas }}
+  selector:
+    matchLabels:
+      app: bankfacade
+    {{- include "bankfacade.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: bankfacade
+        version: v1
+      {{- include "bankfacade.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: bankfacade
+        env:
+        - name: app.accountUrl
+          value: {{ .Values.bankfacade.backend.accounts }}
+        - name: app.transferUrl
+          value: {{ .Values.bankfacade.backend.transfers }}  
+        image: {{ .Values.bankfacade.bankfacade.image.repository }}:{{ .Values.bankfacade.bankfacade.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.bankfacade.bankfacade.imagePullPolicy }}
+        
+        ports:
+        - containerPort: 8080
+        resources: {}

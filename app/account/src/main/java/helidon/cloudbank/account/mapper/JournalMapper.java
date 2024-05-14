@@ -22,7 +22,8 @@ public interface JournalMapper {
             @Mapping(source = "journalId", target = "journalId"),
             @Mapping(source = "journalType", target = "journalType"),
             @Mapping(source = "lraId", target = "lraId"),
-            @Mapping(source = "lraState", target = "lraState")
+            @Mapping(source = "lraState", target = "lraState"),
+            @Mapping(target = "withLraState",ignore=true)
         }
     )
     JournalDto journalToJournalDto (Journal journal);

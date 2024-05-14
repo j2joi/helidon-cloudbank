@@ -6,6 +6,7 @@ package helidon.cloudbank.account.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import io.helidon.inject.api.Injector.Strategy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 @Entity(name = "Account")
@@ -30,9 +32,12 @@ import jakarta.persistence.Table;
 
 public class Account {
 
+    // @Id
+    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ACCOUNT_ID")
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="account_sequence")
+    @SequenceGenerator(name="account_sequence",sequenceName="ACCT_SEQ", allocationSize=1, initialValue=8)
+    @Column(name = "ACCOUNT_ID", nullable = false, updatable = false)
     private long accountId;
 
     @Column(name = "ACCOUNT_NAME")
@@ -127,5 +132,13 @@ public class Account {
     public Account() {
         super();
     }
-
+    @Override
+    public String toString(){
+        return new StringBuilder()
+        .append("accountName:"+accountName)
+        .append("accountType:"+accountType)
+        .append("accountOtherDetails:"+accountCustomerId)
+        .append("accountId:"+accountId)
+        .toString();
+    }
 }

@@ -18,10 +18,20 @@ spec:
       {{- include "transfer.selectorLabels" . | nindent 8 }}
     spec:
       containers:
-      - env:
+      - name: transfer
         image: {{ .Values.transfer.transfer.image.repository }}:{{ .Values.transfer.transfer.image.tag | default .Chart.AppVersion }}
-        imagePullPolicy: {{ .Values.transfer.transfer.imagePullPolicy }}
-        name: transfer
+        imagePullPolicy: {{ .Values.transfer.transfer.imagePullPolicy }}      
+        env:
+          - name: app.depositUrl
+            value: {{ .Values.transfer.backend.deposit }}
+          - name: app.withdrawUrl
+            value: {{ .Values.transfer.backend.withdraw }} 
+          - name: mp.lra.coordinator.url
+            value: {{ .Values.transfer.backend.lra.coordinator }} 
+          - name: mp.lra.propagation.active
+            value: {{ .Values.transfer.backend.lra.propagation | quote }} 
+          - name: mp.lra.participant.url
+            value: {{ .Values.transfer.backend.lra.participant }} 
         ports:
         - containerPort: 8080
         resources: {}

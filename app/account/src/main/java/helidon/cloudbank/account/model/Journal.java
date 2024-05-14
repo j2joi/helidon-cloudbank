@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
@@ -33,8 +34,11 @@ public class Journal {
     public static final String DEPOSIT = "Deposit";
     public static final String WITHDRAW = "Withdraw";
 
+    // @Id
+    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="journal_sequence")
+    @SequenceGenerator(name="journal_sequence",sequenceName="JOURNAL_SEQ", allocationSize=1, initialValue=8)
     @Column(name = "JOURNAL_ID")
     private long journalId;
 
