@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.helidon.applications</groupId>
         <artifactId>helidon-mp</artifactId>
         <version>4.0.5</version>
-        <relativePath/>
+        <relativePath />
     </parent>
     <groupId>helidon.cloudbank</groupId>
     <artifactId>account</artifactId>
@@ -46,13 +46,6 @@
             <groupId>jakarta.ws.rs</groupId>
             <artifactId>jakarta.ws.rs-api</artifactId>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/jakarta.ws.rs/jakarta-restful-ws-tck -->
-        <!-- <dependency>
-            <groupId>jakarta.ws.rs</groupId>
-            <artifactId>jakarta-restful-ws-tck</artifactId>
-            <version>3.1.4</version>
-            <type>pom</type>
-        </dependency>         -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -64,12 +57,10 @@
 
         <!-- runtime dependencies-->
         <dependency>
-          <groupId>io.helidon.integrations.db</groupId>
-          <artifactId>ojdbc</artifactId>
-          <scope>runtime</scope>
-        </dependency>        
-
-        <!-- runtime dependencies-->
+            <groupId>io.helidon.integrations.db</groupId>
+            <artifactId>ojdbc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <dependency>
             <groupId>io.helidon.microprofile.server</groupId>
             <artifactId>helidon-microprofile-server</artifactId>
@@ -84,12 +75,12 @@
             <groupId>io.helidon.microprofile.health</groupId>
             <artifactId>helidon-microprofile-health</artifactId>
             <scope>runtime</scope>
-        </dependency>        
+        </dependency>
         <dependency>
             <groupId>io.helidon.microprofile.metrics</groupId>
             <artifactId>helidon-microprofile-metrics</artifactId>
             <scope>runtime</scope>
-        </dependency>      
+        </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.media</groupId>
             <artifactId>jersey-media-json-binding</artifactId>
@@ -135,11 +126,6 @@
             <artifactId>helidon-integrations-cdi-jpa</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- <dependency>
-            <groupId>io.helidon.integrations.cdi</groupId>
-            <artifactId>helidon-integrations-cdi-datasource-hikaricp</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
@@ -150,86 +136,19 @@
             <artifactId>jakarta.el</artifactId>
             <scope>runtime</scope>
         </dependency>
-        
-        <!-- <dependency>
-            <groupId>org.hibernate.validator</groupId>
-            <artifactId>hibernate-validator</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- <dependency>
-            <groupId>io.helidon.integrations.cdi</groupId>
-            <artifactId>helidon-integrations-cdi-jta-weld</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- <dependency>
-            <groupId>io.helidon.integrations.cdi</groupId>
-            <artifactId>helidon-integrations-cdi-jpa</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- <dependency>
-            <groupId>org.hibernate.validator</groupId>
-            <artifactId>hibernate-validator</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- <dependency>
-            <groupId>org.glassfish</groupId>
-            <artifactId>jakarta.el</artifactId>
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- //
-        <dependency>
-            <groupId>com.oracle.microtx</groupId>
-            <artifactId>TmmLib-jakarta</artifactId>
-            <version>23.4.1</version>
-        </dependency> -->
-        <!-- testing dependencies -->
-        <!-- //
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            //change to test later
-            <scope>runtime</scope>
-        </dependency> -->
-        <!-- <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.helidon.microprofile.testing</groupId>
-            <artifactId>helidon-microprofile-testing-junit5</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.hamcrest</groupId>
-            <artifactId>hamcrest-all</artifactId>
-            <scope>test</scope>
-        </dependency> 
-        -->
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <!-- 
-        <dependency>
-            <groupId>org.eclipse.microprofile.lra</groupId>
-            <artifactId>microprofile-lra-api</artifactId>
-            <version>1.0</version>
-        </dependency> -->
         <dependency>
             <groupId>io.helidon.microprofile.lra</groupId>
             <artifactId>helidon-microprofile-lra</artifactId>
         </dependency>
-        <dependency> 
+        <dependency>
             <groupId>io.helidon.lra</groupId>
             <artifactId>helidon-lra-coordinator-narayana-client</artifactId>
         </dependency>
-                <!-- testing dependencies -->
+        <!-- testing dependencies -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <!--change to test later-->
-            <scope>runtime</scope>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

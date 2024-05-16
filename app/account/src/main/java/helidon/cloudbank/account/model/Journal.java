@@ -1,4 +1,4 @@
-// Copyright (c) 2023, Oracle and/or its affiliates.
+// Copyright (c) 2024, Oracle and/or its affiliates.
 // Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl/
 
 package helidon.cloudbank.account.model;
@@ -34,8 +34,6 @@ public class Journal {
     public static final String DEPOSIT = "Deposit";
     public static final String WITHDRAW = "Withdraw";
 
-    // @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="journal_sequence")
     @SequenceGenerator(name="journal_sequence",sequenceName="JOURNAL_SEQ", allocationSize=1, initialValue=8)
@@ -132,8 +130,7 @@ public class Journal {
         this.journalAmount = journalAmount;
     }
 
-    public Journal() {
-        
+    public Journal() {        
     }
 
     public void setJournalType(String journalType) {

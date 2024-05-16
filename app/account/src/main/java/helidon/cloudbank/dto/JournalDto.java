@@ -1,8 +1,11 @@
+// Copyright (c) 2024 Oracle and/or its affiliates.
+// Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl.
+
 package helidon.cloudbank.dto;
 
-import java.math.BigDecimal;
-
 import jakarta.json.bind.annotation.JsonbCreator;
+
+import java.math.BigDecimal;
 
 public record JournalDto(
                 long accountId,
@@ -19,7 +22,7 @@ public record JournalDto(
                 this(0L, BigDecimal.ZERO, 0L, journalType, lraId, lraState);
         }
 
-        public JournalDto(long accountId, BigDecimal journalAmount,String journalType, String lraId, String lraState) {
+        public JournalDto(long accountId, BigDecimal journalAmount, String journalType, String lraId, String lraState) {
                 this(accountId, journalAmount, 0L, journalType, lraId, lraState);
         }
 
@@ -28,6 +31,7 @@ public record JournalDto(
         }
 
         @JsonbCreator
-        public JournalDto {}
+        public JournalDto {
+        }
 
 }
