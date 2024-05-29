@@ -3,10 +3,6 @@
 
 package helidon.cloudbank.account.rest;
 
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
-import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
-
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -27,6 +23,10 @@ import org.eclipse.microprofile.lra.annotation.Compensate;
 import org.eclipse.microprofile.lra.annotation.Complete;
 import org.eclipse.microprofile.lra.annotation.ParticipantStatus;
 import org.eclipse.microprofile.lra.annotation.ws.rs.LRA;
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_CONTEXT_HEADER;
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_ENDED_CONTEXT_HEADER;
+import static org.eclipse.microprofile.lra.annotation.ws.rs.LRA.LRA_HTTP_PARENT_CONTEXT_HEADER;
+import org.eclipse.microprofile.metrics.annotation.Counted;
 
 import helidon.cloudbank.account.rest.filters.Log;
 import helidon.cloudbank.account.svc.AccountTransferService;
@@ -35,7 +35,7 @@ import helidon.cloudbank.dto.JournalDto;
 
 @Path("/withdraw")
 @RequestScoped
-// @ApplicationScoped
+@Counted(name = "total_withdrawals", description="Displays aggregated metrics for withdrawal API")
 public class WithdrawResource {
 
     private static final Logger logger = System.getLogger(WithdrawResource.class.getName());
@@ -59,6 +59,7 @@ public class WithdrawResource {
     @LRA(value = LRA.Type.MANDATORY, end = false)
     @Consumes(MediaType.APPLICATION_JSON)
     @Log
+    @Counted(absolute = true,  name="perform_withdrawal", description="Displays the number of times the Withdrawal API has been invoked")
     public Response withdraw(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId, AccountOperationDto operation) {
         try {
             String slraId = lraId.get().toString();
@@ -84,6 +85,7 @@ public class WithdrawResource {
     @Path("/complete")
     @Complete
     @Log
+    @Counted(absolute = true,  name="complete_withdrawal", description="Displays the number of times a withdrawal has successfully completed")
     public Response completeWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) String lraId) throws Exception {
 
         logger.log(Logger.Level.INFO,
@@ -103,12 +105,12 @@ public class WithdrawResource {
      *
      * @param lraId
      * @return
-     * @throws java.lang.Exception
      */
     @PUT
     @Path("/compensate")
     @Compensate
     @Log
+    @Counted(absolute = true,  name="compensate_withdrawal", description="Displays the number of times a withdrawal has been compensated")    
     public Response compensateWork(@HeaderParam(LRA_HTTP_CONTEXT_HEADER) Optional<URI> lraId) {
         try {
             logger.log(Logger.Level.INFO,

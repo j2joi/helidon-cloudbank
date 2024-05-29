@@ -4,6 +4,8 @@ metadata:
   name: {{ include "account.fullname" . }}-account
   labels:
   {{- include "account.labels" . | nindent 4 }}
+  annotations:
+    prometheus.io/scrape: "true"  
 spec:
   type: {{ .Values.account.type }}
   selector:

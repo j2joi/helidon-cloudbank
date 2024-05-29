@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.eclipse.microprofile.metrics.annotation.Counted;
+
 import helidon.cloudbank.account.mapper.JournalMapper;
 import helidon.cloudbank.account.svc.AccountService;
 import helidon.cloudbank.account.svc.JournalService;
@@ -28,6 +30,7 @@ import helidon.cloudbank.dto.JournalDto;
 
 @Path("/api/v1")
 @RequestScoped
+@Counted(name = "total_accounts", description="Displays aggregated metrics for Account API")
 public class AccountResource {
 
     private final AccountService acctService;
@@ -43,6 +46,7 @@ public class AccountResource {
 
     @GET
     @Path("/accounts")
+    @Counted(absolute = true, name="get_all_accounts", description="Displays the number of times all accounts have been retrieved")    
     public List<AccountDto> getAllAccounts() {
         return acctService.findAll();
     }
@@ -57,6 +61,7 @@ public class AccountResource {
     @Path("/account")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
+    @Counted(absolute = true, name="create_account", description="Displays the number of times the account API has been invoked to create a new account")
     public Response createAccount(AccountDto acctDto) {
         logger.log(Logger.Level.INFO, String.format("Create Account: %s", acctDto));
         try {
@@ -78,6 +83,7 @@ public class AccountResource {
      */
     @GET
     @Path("/account/{accountId}")
+    @Counted(absolute = true, name="get_account_by_id", description="Displays the number of times 1 account has been retrieved by ID")
     public Response getAccountById(@PathParam("accountId") long accountId) {
         Optional<AccountDto> accountData = Optional.empty();
         try {
@@ -87,7 +93,6 @@ public class AccountResource {
             logger.log(Logger.Level.ERROR,
                     String.format("Invoking getAccountById: %d", accountData.get().accountId()),
                     e.getMessage());
-            e.printStackTrace();
             return Response.serverError().build();
         }
     }
@@ -100,6 +105,7 @@ public class AccountResource {
      */
     @GET
     @Path("/account/getAccounts/{customerId}")
+    @Counted(absolute = true, name="get_customer_account_by_id", description="Displays the number of times a customer's account has been retrieved by ID")    
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAccountsByCustomerId(@PathParam("customerId") long customerId) {
         try {
@@ -117,7 +123,6 @@ public class AccountResource {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception encountered retrieving accounts: %s", customerId),
                     e.getMessage());
-            e.printStackTrace();
             return Response.serverError().build();
         }
     }
@@ -130,6 +135,7 @@ public class AccountResource {
      */
     @DELETE
     @Path("/account/{accountId}")
+    @Counted(absolute = true,  name="delete_account", description="Displays the number of times the function to delete an account has been invoked.")    
     public Response deleteAccount(@PathParam("accountId") long accountId) {
         try {
             if (acctService.deleteById(accountId) > 0) {
@@ -170,7 +176,6 @@ public class AccountResource {
         } catch (Exception e) {
             logger.log(Logger.Level.ERROR,
                     String.format("Exception getTransactions for accountId: %d", accountId), e.getMessage());
-            e.printStackTrace();
             return Response.noContent().build();
         }
     }

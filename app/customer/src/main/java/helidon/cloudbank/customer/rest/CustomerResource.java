@@ -27,7 +27,7 @@ import helidon.cloudbank.dto.CustomerDto;
 
 @Path("/customer")
 @RequestScoped
-@Counted(name = "total_customers", description="Displays aggregated metrucs for customer API")
+@Counted(name = "total_customers", description="Displays aggregated metrics for customer API")
 public class CustomerResource {
 
     private final CustomerService service;
