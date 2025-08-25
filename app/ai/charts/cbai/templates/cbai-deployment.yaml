@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cbai.fullname" . }}
+  labels:
+  {{- include "cbai.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.cbai.replicas }}
+  selector:
+    matchLabels:
+      app: cbai
+    {{- include "cbai.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: cbai
+        version: v1
+      {{- include "cbai.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: cbai
+        image: {{ .Values.cbai.ai.image.repository }}:{{ .Values.cbai.ai.image.tag | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.cbai.ai.imagePullPolicy }}      
+        env:
+          - name: app.depositUrl
+            value: {{ .Values.cbai.backend.deposit }}
+          - name: app.withdrawUrl
+            value: {{ .Values.cbai.backend.withdraw }}
+          - name: OPENAI_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.cbai.secrets.openaiApiKey }}
+                key: key
+          - name: HUGGING_FACE_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.cbai.secrets.huggingFaceApiKey }}
+                key: key
+              
+                           
+        ports:
+        - containerPort: 8501
+        resources: {}

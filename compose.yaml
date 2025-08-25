@@ -1,0 +1,18 @@
+services:
+  storage:
+    image: ghcr.io/coherence-community/coherence-ai-server:1.1.0-SNAPSHOT
+    ports:
+      - "7001:7001"
+      - "30000:30000"
+      - "9612:9612"
+    env_file:
+      - path: openapi-key.txt
+        required: true
+  web:
+    image: ghcr.io/coherence-community/coherence-ai-ui:1.1.0-SNAPSHOT
+    ports:
+      - "3000:3000"
+    environment:
+      COHERENCE_AI_URL: http://storage:7001
+    depends_on:
+      - storage

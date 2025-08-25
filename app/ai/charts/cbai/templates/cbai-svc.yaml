@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cbai.fullname" . }}-svc
+  labels:
+    app: cbai
+  {{- include "cbai.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.cbai.type }}
+  selector:
+    app: cbai
+  {{- include "cbai.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.cbai.ports | toYaml | nindent 2 }}

@@ -32,9 +32,9 @@ FROM container-registry.oracle.com/java/openjdk:21
 WORKDIR /helidon
 
 # Copy the binary built in the 1st stage
-COPY --from=build /helidon/target/account.jar ./
+COPY --from=build /helidon/target/ai.jar ./
 COPY --from=build /helidon/target/libs ./libs
 
-CMD ["java", "-jar", "account.jar"]
+CMD ["java", "-jar", "ai.jar"]
 
 EXPOSE 8080

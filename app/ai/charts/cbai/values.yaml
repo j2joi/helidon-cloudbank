@@ -1,0 +1,18 @@
+cbai:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8501
+  replicas: 1
+  ai:
+    image:
+      repository: cloudbank/ai
+      tag: 56acd84
+    imagePullPolicy: Always
+  type: ClusterIP
+  backend:
+    deposit:  http://cloudbank-account-module-account:8080/deposit
+    withdraw: http://cloudbank-account-module-account:8080/withdraw
+  secrets:
+    openaiApiKey: 
+    huggingFaceApiKey: 

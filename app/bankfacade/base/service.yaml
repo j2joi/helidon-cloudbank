@@ -1,0 +1,23 @@
+# Source: cbai/templates/cbai-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: bankfacade-svc
+  labels:
+    app: bankfacade
+    helm.sh/chart: bankfacade-0.1.0
+    app.kubernetes.io/name: bankfacade
+    app.kubernetes.io/instance: cloudbank
+    app.kubernetes.io/version: "0.1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  # type: LoadBalancer
+  selector:
+    app: bankfacade
+    app.kubernetes.io/name: bankfacade
+    app.kubernetes.io/instance: cloudbank
+  ports:
+  - name: tcp
+    port: 3000
+    targetPort: 8080

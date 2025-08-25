@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--suppress VulnerableLibrariesLocal -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.helidon.applications</groupId>
+        <artifactId>helidon-mp</artifactId>
+        <version>4.0.5</version>
+        <relativePath />
+    </parent>
+    <groupId>helidon.cloudbank</groupId>
+    <version>0.1-SNAPSHOT</version>  
+
+  <artifactId>ui</artifactId>
+  <packaging>pom</packaging>
+
+  <properties>
+    <oci.base.image.name.amd>gcr.io/distroless/nodejs22-debian12</oci.base.image.name.amd>
+    <oci.base.image.name.arm>gcr.io/distroless/nodejs22-debian12</oci.base.image.name.arm>
+  </properties>
+
+</project>

@@ -1,0 +1,23 @@
+# Source: cbai/templates/cbai-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-cbai-svc
+  labels:
+    app: cbai
+    helm.sh/chart: cbai-0.1.0
+    app.kubernetes.io/name: cbai
+    app.kubernetes.io/instance: ai
+    app.kubernetes.io/version: "0.1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  # type: LoadBalancer
+  selector:
+    app: cbai
+    app.kubernetes.io/name: cbai
+    app.kubernetes.io/instance: ai
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
